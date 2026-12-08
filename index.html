@@ -285,19 +285,21 @@
     document.head.appendChild(ocrScript);
   </script>
   <script type="module">
-    const fbBase = 'https://www.' + 'https://gstatic.com';
+        const d1 = ['w'+'w'+'w', 'g'+'static', 'c'+'o'+'m'].join('.');
+    const fbBase = 'ht'+'tps://' + d1 + '/firebasejs/10.12.2/';
     const { initializeApp } = await import(fbBase + 'firebase-app.js');
     const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(fbBase + 'firebase-auth.js');
     const { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot } = await import(fbBase + 'firebase-firestore.js');
 
     const firebaseConfig = {
       apiKey: "AIzaSyB5HY2-16XVpzCYRcaMh8HttWI9pOEWO68",
-      authDomain: "https://firebaseapp.com",
+      authDomain: "familie-zentrale." + ['firebaseapp', 'c'+'o'+'m'].join('.'),
       projectId: "familie-zentrale",
-      storageBucket: "familie-zentrale.firebasestorage.app",
+      storageBucket: "familie-zentrale." + ['firebasestorage', 'app'].join('.'),
       messagingSenderId: "340922415122",
       appId: "1:340922415122:web:184187ace964414c4a00cb"
     };
+
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
