@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ADHS & FamilyWall</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#64748b; --primary:#0f766e; --ol:#0284c7; --border:#e2e8f0; }
+    * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); }
+    #login-screen { display:flex; min-height:100vh; align-items:center; justify-content:center; padding:20px; }
+    .login-card { background:var(--card); padding:28px 24px; border-radius:20px; box-shadow:0 10px 25px rgba(0,0,0,0.06); width:100%; max-width:360px; text-align:center; border:1px solid var(--border); }
+    input, select { width:100%; padding:10px 12px; margin-bottom:10px; border:1px solid var(--border); border-radius:10px; font-size:14px; background:#fff; color:var(--text); }
+    .btn { padding:10px 14px; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; user-select:none; }
+    .btn-teal { background:var(--primary); color:#fff; }
+    .btn-ol { background:var(--ol); color:#fff; }
+    .btn-gray { background:#e2e8f0; color:var(--text); }
+    .topbar { background:var(--card); padding:12px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:20; }
+    .pts-badge { background:#ccfbf1; color:var(--primary); padding:4px 10px; border-radius:99px; font-weight:800; font-size:12px; }
+    .icon-btn { background:#f1f5f9; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; }
+    .tabs { display:flex; overflow-x:auto; background:var(--card); border-bottom:1px solid var(--border); padding:0 8px; gap:4px; }
+    .tab { padding:10px 12px; font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; display:flex; align-items:center; gap:5px; }
+    .tab.active { color:var(--primary); border-bottom-color:var(--primary); }
+    .tab.ol.active { color:var(--ol); border-bottom-color:var(--ol); }
+    .container { max-width:1050px; margin:0 auto; padding:14px; }
+    .view { display:none; }
+    .view.active { display:block; }
+    .card { background:var(--card); border-radius:16px; padding:16px; margin-bottom:14px; border:1px solid var(--border); box-shadow:0 2px 6px rgba(0,0,0,0.02); }
+    .card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap; }
+    .card-title { margin:0; font-size:16px; font-weight:800; }
+    .focus-box { background:linear-gradient(135deg,#f0fdfa,#ccfbf1); border:1px solid #99f6e4; border-radius:16px; padding:16px; margin-bottom:14px; }
+    .focus-lbl { font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase; }
+    .focus-txt { font-size:17px; font-weight:800; margin:8px 0 10px; }
+    .row-scroll { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:8px; }
+    .chip { padding:6px 12px; border-radius:99px; background:#f1f5f9; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .chip.active { background:var(--primary); color:#fff; }
+    .item-row { display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; gap:8px; background:#fff; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .ol-wrap { background:var(--card); border-radius:16px; border:1px solid var(--border); overflow:hidden; }
+    .ol-bar { padding:10px 14px; background:#f8fafc; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .ol-btn { padding:5px 10px; border-radius:7px; border:1px solid var(--border); background:#fff; font-size:12px; font-weight:700; cursor:pointer; }
+    .ol-btn.active { background:var(--ol); color:#fff; border-color:var(--ol); }
+    .weather-pill { background:#e0f2fe; color:#0369a1; padding:4px 10px; border-radius:99px; font-size:12px; font-weight:800; }
+    .ol-body { display:grid; grid-template-columns:245px 1fr; }
+    @media (max-width:760px) { .ol-body { grid-template-columns:1fr; } }
+    .ol-side { padding:12px; border-right:1px solid var(--border); background:#f8fafc; }
+    .ev-pill { color:#fff; font-size:11px; font-weight:700; padding:3px 6px; border-radius:5px; margin-bottom:2px; cursor:pointer; }
+    .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,0.45); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
+    .modal-box { background:#fff; border-radius:16px; padding:18px; width:100%; max-width:400px; box-shadow:0 15px 35px rgba(0,0,0,0.2); }
+  </style>
+</head>
+<body>
+  <div id="login-screen">
+    <div class="login-card">
+      <div style="font-size:32px; margin-bottom:6px;">🔐</div>
+      <h2 style="margin:0 0 6px; font-size:20px;">ADHS & FamilyWall</h2>
+      <p style="margin:0 0 16px; font-size:13px; color:var(--muted);">Geschützter Familien-Bereich</p>
+      <input type="email" id="login-email" placeholder="E-Mail-Adresse">
+      <input type="password" id="login-pass" placeholder="Passwort">
+      <div class="btn btn-teal" style="width:100%;" onclick="doLogin()">🔐 Sicher anmelden</div>
+      <p id="login-error" style="color:#dc2626; font-size:12px; margin:10px 0 0; font-weight:700;"></p>
+    </div>
+  </div>
+  <div id="app-wrapper" style="display:none;">
+    <div class="topbar">
+      <div>
+        <strong style="font-size:15px;">🏠 FamilyWall</strong>
+        <div id="sync-status" style="font-size:11px; color:var(--muted);">Verbinde...</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span class="pts-badge" id="pts-display">0 Pkt</span>
+        <div class="icon-btn" onclick="openSettings()">⚙️ Haushalt</div>
+        <div class="icon-btn" onclick="doLogout()">Exit</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('plan', this)"><span>🎯</span>Heute</div>
+      <div class="tab ol" onclick="switchTab('cal', this)"><span>📅</span>Kalender</div>
+      <div class="tab" onclick="switchTab('lists', this)"><span>📝</span>Listen/Menü</div>
+      <div class="tab" id="tab-meds" onclick="switchTab('meds', this)"><span>💊</span>Medis</div>
+      <div class="tab" onclick="switchTab('garmin', this)"><span>⌚</span>Energie/News</div>
+      <div class="tab" onclick="switchTab('guide', this)"><span>💡</span>Coach</div>
+    </div>
+
+    <div class="container">
+      <div id="view-plan" class="view active">
+        <div class="focus-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="focus-lbl">🎯 Nächster Fokus-Schritt</span>
+            <span id="timer-disp" style="font-weight:900; color:var(--primary); font-size:15px;">15:00</span>
+          </div>
+          <div class="focus-txt" id="focus-task-title">Alles erledigt! 🎉</div>
+          <div id="today-weather" style="font-size:13px; font-weight:700; color:#0369a1; background:#e0f2fe; padding:7px 11px; border-radius:10px; margin-bottom:12px;">🌤️ Lade Wetter & Kleidung für Köniz...</div>
+          <div style="display:flex; gap:8px;">
+            <div class="btn btn-teal" style="flex:2; text-align:center;" onclick="completeFocusTask()">✓ Erledigt (+10 Pkt)</div>
+            <div class="btn btn-gray" style="flex:1; text-align:center;" onclick="toggleTimer()">⏱️ Start/Stopp</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">📋 Tages- & Wochenplan</h2></div>
+          <div class="row-scroll" id="day-chips"></div>
+          <div id="task-list"></div>
+          <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+            <div class="grid-2">
+              <input type="text" id="new-task-title" placeholder="Neue Aufgabe...">
+              <input type="time" id="new-task-time" value="09:00">
+            </div>
+            <div class="grid-2">
+              <select id="new-task-day">
+                <option value="Mo">Montag</option><option value="Di">Dienstag</option><option value="Mi">Mittwoch</option>
+                <option value="Do">Donnerstag</option><option value="Fr">Freitag</option><option value="Sa">Samstag</option><option value="So">Sonntag</option>
+              </select>
+              <input type="text" id="new-task-person" value="Markus" placeholder="Wer?">
+            </div>
+            <div class="btn btn-teal" style="width:100%; text-align:center;" onclick="addTask()">+ Aufgabe hinzufügen</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">🚪 Aus-dem-Haus-Check</h2></div>
+          <div id="door-list"></div>
+        </div>
+      </div>
+
+      <div id="view-cal" class="view">
+        <div class="ol-wrap">
+          <div class="ol-bar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="ol-btn" onclick="calToday()">Heute</div>
+              <div class="ol-btn" onclick="calNav(-1)">◀</div>
+              <div class="ol-btn" onclick="calNav(1)">▶</div>
+              <span id="cal-range-lbl" style="font-weight:800; font-size:15px;">Kalender</span>
+              <span id="koeniz-weather" class="weather-pill">🌤️ Köniz: Lade...</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <select id="cal-cat-filter" onchange="renderCal()" style="margin:0; width:auto; padding:5px 8px; font-size:12px;">
+                <option value="all">Alle Kanäle</option>
+              </select>
+              <select id="cal-rec-filter" onchange="renderCal()" style="margin:0; width:auto; padding:5px 8px; font-size:12px;">
+                <option value="all">Alle Termine</option>
+                <option value="once">Nur Einzeltermine</option>
+                <option value="weekly">Wöchentliche</option>
+              </select>
+              <div class="ol-btn" onclick="openChannelModal()">⚙️ Kanäle</div>
+              <div class="ol-btn active" id="vbtn-week" onclick="setCalView('week', this)">Woche</div>
+              <div class="ol-btn" id="vbtn-day" onclick="setCalView('day', this)">Tag</div>
+              <div class="ol-btn" id="vbtn-agenda" onclick="setCalView('agenda', this)">Liste</div>
+            </div>
+          </div>
+          <div class="ol-body">
+            <div class="ol-side">
+              <div id="mini-cal"></div>
+              <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+                <div style="font-size:12px; font-weight:800; margin-bottom:6px;">📷 Termin-Scanner</div>
+                <label class="btn btn-ol" style="display:block; text-align:center; width:100%; cursor:pointer;">
+                  Foto / Brief scannen
+                  <input type="file" accept="image/*" capture="environment" onchange="scanTerminImage(this)" style="display:none;">
+                </label>
+                <div id="scan-status" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
+              </div>
+              <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+                <div style="font-size:12px; font-weight:800; margin-bottom:6px;">+ Neuer Termin</div>
+                <input type="text" id="ev-title" placeholder="Titel (z. B. Zahnarzt)">
+                <input type="date" id="ev-date">
+                <div class="grid-2">
+                  <input type="time" id="ev-start" value="09:00">
+                  <input type="time" id="ev-end" value="10:00">
+                </div>
+                <select id="ev-channel"></select>
+                <select id="ev-rec">
+                  <option value="once">Einmalig</option>
+                  <option value="weekly">Jede Woche</option>
+                </select>
+                <div class="btn btn-ol" style="width:100%; text-align:center;" onclick="addCalEvent()">Speichern</div>
+              </div>
+            </div>
+            <div id="cal-main" style="overflow-x:auto; background:#fff;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-lists" class="view">
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">🛒 Einkauf & Haushalt</h2></div>
+          <div class="grid-2">
+            <input type="text" id="new-shop" placeholder="Was fehlt? (z. B. Milch)">
+            <div class="btn btn-teal" style="text-align:center;" onclick="addShop()">+ Hinzufügen</div>
+          </div>
+          <div id="shop-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">🍽️ Wochenmenü</h2><div class="ol-btn" onclick="pickBettyRecipe()">👩‍🍳 Betty Bossi Tipp</div></div><div id="betty-box" style="margin-bottom:8px;"></div>
+
+          <div id="menu-list"></div>
+        </div>
+      </div>
+
+      <div id="view-meds" class="view">
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">💊 Medikamente & Routine</h2></div>
+          <div id="med-list"></div>
+          <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);" class="grid-2">
+            <input type="text" id="new-med" placeholder="Name (z. B. Elvanse 30mg)">
+            <div class="btn btn-teal" style="text-align:center;" onclick="addMed()">+ Hinzufügen</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-garmin" class="view">
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">⚡ Energie-Check (ADHS-Pacing)</h2></div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="btn btn-gray" onclick="setEnergy(10, '🪫 Wenig Energie: 10-Minuten-Sprints aktiv!')">🪫 Tief (&lt;60)</div>
+            <div class="btn btn-gray" onclick="setEnergy(15, '🔋 Normale Energie: 15-Minuten-Fokus aktiv!')">🔋 Mittel (60–80)</div>
+            <div class="btn btn-gray" onclick="setEnergy(20, '⚡ Top-Energie: 20-Minuten-Blöcke möglich!')">⚡ Hoch (&gt;80)</div>
+          </div>
+          <p id="energy-msg" style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:0;"></p>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">📰 Lokal & News (Ruhiger Modus)</h2>
+            <div style="display:flex; gap:6px;">
+              <div class="ol-btn active" id="news-btn-ronorp" onclick="loadNews('ronorp', this)">🦉 Ron Orp Bern</div>
+              <div class="ol-btn" id="news-btn-watson" onclick="loadNews('watson', this)">🗞️ Watson</div>
+            </div>
+          </div>
+          <div id="watson-list" style="font-size:13px; line-height:1.5;">Lade Beiträge...</div>
+        </div>
+      </div>
+
+      <div id="view-guide" class="view">
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">💡 Eltern- & ADHS-Coach</h2></div>
+          <div class="row-scroll">
+            <div class="chip active" id="g-btn-adhs" onclick="setGuideCat('adhs', this)">🧠 ADHS-Coach</div>
+            <div class="chip" id="g-btn-eltern" onclick="setGuideCat('eltern', this)">👨‍👧 Eltern-Ratgeber (7 J.)</div>
+          </div>
+          <input id="guide-search" placeholder="🔍 Thema suchen (z.B. Wut, Fokus, Schlaf)..." oninput="renderGuide()">
+          <div id="guide-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="channel-modal" class="modal-bg">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16px;">⚙️ Kalender-Kanäle</h3>
+        <div class="ol-btn" onclick="closeModals()">✕</div>
+      </div>
+      <div id="channel-manage-list" style="margin-bottom:12px;"></div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="new-ch-name" placeholder="Neuer Kanal (z.B. Arzt)" style="margin:0; flex:2;">
+        <input type="color" id="new-ch-color" value="#0f766e" style="margin:0; width:46px; padding:2px; height:38px;">
+        <div class="btn btn-teal" onclick="addChannel()">+</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="modal-bg">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16px;">👥 Haushalt & Sicherheit</h3>
+        <div class="ol-btn" onclick="closeModals()">✕</div>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">Haushalt: <strong id="hh-id-lbl">...</strong></p>
+      <div style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
+        <div style="font-size:12px; font-weight:800; margin-bottom:4px;">1. Partnerin einladen</div>
+        <div class="btn btn-ol" style="width:100%; text-align:center;" onclick="createInviteKey()">🔑 Einladungs-Code erzeugen</div>
+        <div id="invite-key-box" style="margin-top:8px; font-size:12px; font-weight:800; word-break:break-all; color:var(--primary);"></div>
+      </div>
+      <div style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid var(--border);">
+        <div style="font-size:12px; font-weight:800; margin-bottom:4px;">2. Einladungs-Code einlösen</div>
+        <input type="text" id="redeem-key-input" placeholder="24-stelligen Code einfügen...">
+        <div class="btn btn-teal" style="width:100%; text-align:center;" onclick="redeemInviteKey()">Verknüpfen</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ocrScript = document.createElement('script');
+    ocrScript.src = 'https://cdn.' + 'jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    document.head.appendChild(ocrScript);
+  </script>
+  <script type="module">
+    const fbBase = 'https://www.' + 'https://gstatic.com';
+    const { initializeApp } = await import(fbBase + 'firebase-app.js');
+    const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(fbBase + 'firebase-auth.js');
+    const { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot } = await import(fbBase + 'firebase-firestore.js');
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB5HY2-16XVpzCYRcaMh8HttWI9pOEWO68",
+      authDomain: "https://firebaseapp.com",
+      projectId: "familie-zentrale",
+      storageBucket: "familie-zentrale.firebasestorage.app",
+      messagingSenderId: "340922415122",
+      appId: "1:340922415122:web:184187ace964414c4a00cb"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    let currentUser = null, currentHouseholdId = null, unsubHousehold = null;
+    let selectedDay = ['So','Mo','Di','Mi','Do','Fr','Sa'].at(new Date().getDay());
+    let calOffsetWeeks = 0, calViewMode = 'week', guideCat = 'adhs', timerSec = 900, timerInt = null;
+
+    const defaultState = {
+      points: 0,
+      channels: [
+        { id: 'veloplus', name: 'Veloplus', color: '#0284c7' },
+        { id: 'schule', name: 'Papa-Tochter / Schule', color: '#0f766e' },
+        { id: 'klapp', name: 'Klapp', color: '#d97706' },
+        { id: 'familywall', name: 'FamilyWall', color: '#7c3aed' }
+      ],
+      events: [],
+      tasks: [
+        { id: 1, day: 'Mo', time: '08:30', title: 'Stoßlüften: Alle Fenster weit öffnen (2 Min.)', person: 'Markus', done: false },
+        { id: 2, day: 'Mo', time: '08:35', title: 'Korb-Trick: Geschirr, Wäsche & Zeug sammeln (15 Min.)', person: 'Markus', done: false },
+        { id: 3, day: 'Mo', time: '08:50', title: 'Küche oben: Kaffeemaschine, Abzug, Herd & Platte (15 Min.)', person: 'Markus', done: false },
+        { id: 4, day: 'Mo', time: '09:05', title: 'Küche unten: Spüle, Armatur, Fronten & Esstisch (15 Min.)', person: 'Markus', done: false },
+        { id: 5, day: 'Mo', time: '09:20', title: 'Wohn-/Schlafbereich: Kissen, Betten, Staub & Klinken (15 Min.)', person: 'Markus', done: false },
+        { id: 6, day: 'Mo', time: '09:35', title: 'Abschluss: Fenster zu, Müll raus & Lappen waschen (5 Min.)', person: 'Markus', done: false },
+        { id: 11, day: 'Sa', time: '09:00', title: 'Vorarbeit: Lüften, WC- & Kalkreiniger einsprühen (5 Min.)', person: 'Markus', done: false },
+        { id: 12, day: 'Sa', time: '09:05', title: 'Beide Bäder: Spiegel & Duschglas streifenfrei (10 Min.)', person: 'Markus', done: false },
+        { id: 13, day: 'Sa', time: '09:15', title: 'Beide Bäder: Waschbecken, Dusche & Wanne (15 Min.)', person: 'Markus', done: false },
+        { id: 14, day: 'Sa', time: '09:30', title: 'Beide Bäder: Armaturen & beide WCs (15 Min.)', person: 'Markus', done: false },
+        { id: 15, day: 'Sa', time: '09:45', title: 'Beide Bäder: Handtücher & Vorleger (5 Min.)', person: 'Markus', done: false },
+        { id: 16, day: 'Sa', time: '09:50', title: 'Böden saugen: Alle 114 m², Leisten & Teppiche (20 Min.)', person: 'Markus', done: false },
+        { id: 17, day: 'Sa', time: '10:10', title: 'Böden wischen: Hartböden, Bäder zuletzt (15 Min.)', person: 'Markus', done: false },
+        { id: 18, day: 'Sa', time: '10:25', title: 'Abschluss: Badmüll raus, Fenster zu & Lappen waschen (5 Min.)', person: 'Markus', done: false }
+      ],
+      doorChecks: [
+        { text: 'Schlüssel & Handy eingesteckt', done: false },
+        { text: 'Notfall-Dosis eingesteckt', done: false },
+        { text: 'Schulthek / Znüni-Box', done: false }
+      ],
+      shop: ['Milch', 'Brot', 'Äpfel'],
+      menu: ['Mo: Pasta & Tomatensauce', 'Di: Reis mit Gemüse & Poulet', 'Mi: Rösti & Spiegelei', 'Do: Suppe & Brot', 'Fr: Pizza-Abend', 'Sa: Fajitas', 'So: Sonntagsbraten'],
+      meds: [{ name: 'Morgen-Medikation', done: false }]
+    };
+
+    let state = JSON.parse(JSON.stringify(defaultState));
+
+    window.doLogin = async () => {
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-pass').value;
+      const err = document.getElementById('login-error');
+      err.textContent = '';
+      try { await signInWithEmailAndPassword(auth, email, pass); }
+      catch (e) { err.textContent = 'Login fehlgeschlagen: ' + e.code; }
+    };
+    window.doLogout = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        if (unsubHousehold) unsubHousehold();
+        document.getElementById('login-screen').style.display = 'flex';
+        document.getElementById('app-wrapper').style.display = 'none';
+        return;
+      }
+      currentUser = user;
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-wrapper').style.display = 'block';
+      document.getElementById('sync-status').textContent = 'Lade Haushalt...';
+      const userRef = doc(db, 'users', user.uid);
+      const userSnap = await getDoc(userRef);
+      if (userSnap.exists() && userSnap.data().householdId) {
+        currentHouseholdId = userSnap.data().householdId;
+      } else {
+        const legacyRef = doc(db, 'familie', 'zentrale_daten');
+        const legacySnap = await getDoc(legacyRef);
+        const newHhId = 'hh_' + user.uid.slice(0, 12);
+        const initialData = legacySnap.exists() ? { ...defaultState, ...legacySnap.data() } : defaultState;
+        await setDoc(doc(db, 'households', newHhId), { ...initialData, members: [user.uid] });
+        await setDoc(userRef, { householdId: newHhId, email: user.email });
+        currentHouseholdId = newHhId;
+      }
+      connectHousehold(currentHouseholdId);
+    });
+
+    function connectHousehold(hhId) {
+      if (unsubHousehold) unsubHousehold();
+      document.getElementById('hh-id-lbl').textContent = hhId;
+      unsubHousehold = onSnapshot(doc(db, 'households', hhId), (snap) => {
+        if (snap.exists()) {
+          state = { ...defaultState, ...snap.data() };
+          if (!state.channels || !state.channels.length) state.channels = defaultState.channels;
+          if (!state.events) state.events = [];
+          document.getElementById('sync-status').textContent = '🟢 Live-Sync aktiv';
+          renderAll();
+        }
+      });
+    }
+
+    async function saveState() {
+      if (!currentHouseholdId) return;
+      document.getElementById('sync-status').textContent = 'Speichere...';
+      await setDoc(doc(db, 'households', currentHouseholdId), state, { merge: true });
+      document.getElementById('sync-status').textContent = '🟢 Live-Sync aktiv';
+    }
+    window.openSettings = () => document.getElementById('settings-modal').style.display = 'flex';
+    window.openChannelModal = () => { renderChannelManager(); document.getElementById('channel-modal').style.display = 'flex'; };
+    window.closeModals = () => {
+      document.getElementById('settings-modal').style.display = 'none';
+      document.getElementById('channel-modal').style.display = 'none';
+    };
+
+    window.createInviteKey = async () => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      let key = '';
+      for (let i = 0; i < 24; i++) key += chars.charAt(Math.floor(Math.random() * chars.length));
+      await setDoc(doc(db, 'invites', key), { householdId: currentHouseholdId, createdBy: currentUser.uid });
+      document.getElementById('invite-key-box').textContent = 'Dein Einmal-Code: ' + key;
+    };
+
+    window.redeemInviteKey = async () => {
+      const key = document.getElementById('redeem-key-input').value.trim();
+      if (!key) return;
+      const invRef = doc(db, 'invites', key);
+      const invSnap = await getDoc(invRef);
+      if (!invSnap.exists()) { alert('Ungültiger oder bereits eingelöster Code.'); return; }
+      const targetHh = invSnap.data().householdId;
+      const hhRef = doc(db, 'households', targetHh);
+      const hhSnap = await getDoc(hhRef);
+      const members = hhSnap.exists() && hhSnap.data().members ? hhSnap.data().members : [];
+      if (!members.includes(currentUser.uid)) members.push(currentUser.uid);
+      await setDoc(hhRef, { members }, { merge: true });
+      await setDoc(doc(db, 'users', currentUser.uid), { householdId: targetHh, email: currentUser.email }, { merge: true });
+      await deleteDoc(invRef);
+      currentHouseholdId = targetHh;
+      closeModals();
+      connectHousehold(targetHh);
+      alert('Erfolgreich mit dem Haushalt verknüpft!');
+    };
+
+    window.switchTab = (tab, el) => {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      el.classList.add('active');
+      if (tab === 'cal') { renderCal(); loadWeather(); }
+      if (tab === 'garmin') loadNews('ronorp', document.getElementById('news-btn-ronorp'));
+      if (tab === 'guide') renderGuide();
+    };
+
+    window.toggleTimer = () => {
+      if (timerInt) { clearInterval(timerInt); timerInt = null; return; }
+      timerInt = setInterval(() => {
+        if (timerSec > 0) timerSec--;
+        const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+        const s = String(timerSec % 60).padStart(2, '0');
+        document.getElementById('timer-disp').textContent = m + ':' + s;
+      }, 1000);
+    };
+
+    window.setEnergy = (mins, msg) => {
+      clearInterval(timerInt); timerInt = null; timerSec = mins * 60;
+      document.getElementById('timer-disp').textContent = mins + ':00';
+      document.getElementById('energy-msg').textContent = msg;
+    };
+
+    window.completeFocusTask = () => {
+      const next = state.tasks.find(t => t.day === selectedDay && !t.done);
+      if (next) { next.done = true; state.points = (state.points || 0) + 10; saveState(); }
+    };
+
+    window.toggleTask = (id) => {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; if (t.done) state.points = (state.points || 0) + 10; saveState(); }
+    };
+
+    window.addTask = () => {
+      const title = document.getElementById('new-task-title').value.trim();
+      if (!title) return;
+      state.tasks.push({
+        id: Date.now(), day: document.getElementById('new-task-day').value,
+        time: document.getElementById('new-task-time').value, title,
+        person: document.getElementById('new-task-person').value || 'Markus', done: false
+      });
+      document.getElementById('new-task-title').value = '';
+      saveState();
+    };
+
+    window.toggleDoor = (i) => { state.doorChecks.at(i).done = !state.doorChecks.at(i).done; saveState(); };
+    window.addShop = () => { const v = document.getElementById('new-shop').value.trim(); if (v) { state.shop.push(v); document.getElementById('new-shop').value = ''; saveState(); } };
+    window.delShop = (i) => { state.shop.splice(i, 1); saveState(); };
+	window.pickBettyRecipe
+    window.pickBettyRecipe = () => {
+      const list = [
+        { t: 'Älplermagronen mit Apfelmus (25 Min.)', q: 'Aelplermagronen' },
+        { t: 'Zürcher Geschnetzeltes mit Rösti (25 Min.)', q: 'Zuercher Geschnetzeltes' },
+        { t: 'Gehacktes mit Hörnli (20 Min.)', q: 'Gehacktes mit Hoernli' },
+        { t: 'One-Pot-Pasta mit Tomaten & Mozzarella (15 Min.)', q: 'One Pot Pasta' },
+        { t: 'Fotzelschnitten mit Zimtzucker & Kompott (15 Min.)', q: 'Fotzelschnitten' },
+        { t: 'Gemüse-Wähe aus dem Blech (30 Min.)', q: 'Gemuesewaehe' },
+        { t: 'Poulet-Curry mit Reis & Ananas (20 Min.)', q: 'Poulet Curry' }
+      ];
+      const r = list.at(Math.floor(Math.random() * list.length));
+      const box = document.getElementById('betty-box');
+      box.innerHTML = '';
+      const row = mk('div', 'item-row');
+      row.style.background = '#f0fdfa';
+      const a = mk('a', '', '📖 ' + r.t + ' → Rezept öffnen');
+      a.href = 'https://www.' + 'bettybossi.ch/de/Rezept/ShowRezepte?search=' + encodeURIComponent(r.q);
+      a.target = '_blank';
+      a.style.cssText = 'color:var(--primary);font-weight:800;text-decoration:none;font-size:13px;';
+      row.appendChild(a);
+      box.appendChild(row);
+    };
+
+    window.toggleMed = (i) => { state.meds.at(i).done = !state.meds.at(i).done; saveState(); };
+    window.addMed = () => { const v = document.getElementById('new-med').value.trim(); if (v) { state.meds.push({ name: v, done: false }); document.getElementById('new-med').value = ''; saveState(); } };
+
+    function mk(tag, cls, txt) {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (txt !== undefined) el.textContent = txt;
+      return el;
+    }
+
+    function renderChannelManager() {
+      const list = document.getElementById('channel-manage-list');
+      list.innerHTML = '';
+      state.channels.forEach((ch, idx) => {
+        const row = mk('div', 'item-row');
+        const left = mk('div');
+        left.style.cssText = 'display:flex;align-items:center;gap:8px;';
+        const dot = mk('span');
+        dot.style.cssText = 'width:12px;height:12px;border-radius:50%;display:inline-block;background:' + ch.color;
+        left.append(dot, mk('strong', '', ch.name));
+        const del = mk('div', 'ol-btn', 'Löschen');
+        del.style.color = '#dc2626';
+        del.onclick = () => deleteChannel(idx);
+        row.append(left, del);
+        list.appendChild(row);
+      });
+    }
+
+    window.addChannel = () => {
+      const name = document.getElementById('new-ch-name').value.trim();
+      const color = document.getElementById('new-ch-color').value;
+      if (!name) return;
+      state.channels.push({ id: 'ch_' + Date.now(), name, color });
+      document.getElementById('new-ch-name').value = '';
+      saveState(); renderChannelManager();
+    };
+
+    window.deleteChannel = (idx) => {
+      if (state.channels.length <= 1) { alert('Mindestens ein Kanal muss bleiben.'); return; }
+      state.channels.splice(idx, 1);
+      saveState(); renderChannelManager();
+    };
+
+    async function loadWeather() {
+      const elCal = document.getElementById('koeniz-weather');
+      const elToday = document.getElementById('today-weather');
+      try {
+        const sub = 'api.';
+        const dom = 'open-meteo.com';
+        const q = '/v1/forecast?latitude=46.924&longitude=7.415&current_weather=true';
+        const r = await fetch('https://' + sub + dom + q);
+        const d = await r.json();
+        if (d.current_weather) {
+          const t = Math.round(d.current_weather.temperature);
+          const c = d.current_weather.weathercode;
+          const wet = c >= 51;
+          let tip = t < 5 ? '🧥 Winterjacke, Mütze & Handschuhe' : t <= 12 ? '🧥 Zwiebellook + Übergangsjacke' : t <= 20 ? '👕 Langarmshirt / leichte Jacke' : '☀️ T-Shirt, Sonnenbrille & Wasser';
+          if (wet) tip += ' + ☔ Regenschutz!';
+          const txt = 'Köniz ' + t + '°C • ' + tip;
+          if (elCal) elCal.textContent = txt;
+          if (elToday) elToday.textContent = '👗 Outfit-Check: ' + txt;
+        }
+      } catch (e) {
+        if (elCal) elCal.textContent = '🌤️ Köniz';
+        if (elToday) elToday.textContent = '🌤️ Wetter für Köniz';
+      }
+    }
+    window.setCalView = (mode, el) => {
+      calViewMode = mode;
+      document.querySelectorAll('#vbtn-week,#vbtn-day,#vbtn-agenda').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderCal();
+    };
+    window.calNav = (dir) => { calOffsetWeeks += dir; renderCal(); };
+    window.calToday = () => { calOffsetWeeks = 0; renderCal(); };
+
+    window.addCalEvent = () => {
+      const title = document.getElementById('ev-title').value.trim();
+      const date = document.getElementById('ev-date').value;
+      if (!title || !date) { alert('Bitte Titel und Datum eingeben.'); return; }
+      state.events.push({
+        id: Date.now(), title, date,
+        start: document.getElementById('ev-start').value || '09:00',    window.pickBettyRecipe = () => {
+      const list = [
+        { t: 'Älplermagronen mit Apfelmus (25 Min.)', q: 'Aelplermagronen' },
+        { t: 'Zürcher Geschnetzeltes mit Rösti (25 Min.)', q: 'Zuercher Geschnetzeltes' },
+        { t: 'Gehacktes mit Hörnli (20 Min.)', q: 'Gehacktes mit Hoernli' },
+        { t: 'One-Pot-Pasta mit Tomaten & Mozzarella (15 Min.)', q: 'One Pot Pasta' },
+        { t: 'Fotzelschnitten mit Zimtzucker & Kompott (15 Min.)', q: 'Fotzelschnitten' },
+        { t: 'Gemüse-Wähe aus dem Blech (30 Min.)', q: 'Gemuesewaehe' },
+        { t: 'Poulet-Curry mit Reis & Ananas (20 Min.)', q: 'Poulet Curry' }
+      ];
+      const r = list.at(Math.floor(Math.random() * list.length));
+      const box = document.getElementById('betty-box');
+      box.innerHTML = '';
+      const row = mk('div', 'item-row');
+      row.style.background = '#f0fdfa';
+      const a = mk('a', '', '📖 ' + r.t + ' → Rezept öffnen');
+      a.href = 'https://www.' + 'bettybossi.ch/de/Rezept/ShowRezepte?search=' + encodeURIComponent(r.q);
+      a.target = '_blank';
+      a.style.cssText = 'color:var(--primary);font-weight:800;text-decoration:none;font-size:13px;';
+      row.appendChild(a);
+      box.appendChild(row);
+    };
+      renderCal();
+      loadWeather();
+    }
+  </script>
+</body>
+</html>
