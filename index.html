@@ -83,3 +83,106 @@ function openSet(){
 vCal();
 openVideo(0,false);
 </script></body></html>
+
+let putz=JSON.parse(localStorage.getItem('o6_putz'))||[
+  {r:'🪟 Vorbereitung (20m)',s:'Fenster weit öffnen & WC-/Kalkreiniger einwirken lassen',ok:false,at:''},
+  {r:'🚿 Bad 1 & 2 (50m)',s:'Spiegel, Waschbecken, Dusche, Armaturen & WC reinigen',ok:false,at:''},
+  {r:'🍳 Küche & Essbereich (40m)',s:'Oberschränke, Herd, Arbeitsplatte, Spüle & Tisch abwischen',ok:false,at:''},
+  {r:'🛋️ Wohn- & Schlafzimmer (30m)',s:'Staubwischen, Kissen & Betten richten, Lichtschalter abwischen',ok:false,at:''},
+  {r:'🧹 Böden 114m² (40m)',s:'Staubsaugen (20m), feucht wischen (15m), Müll & Lappen (5m)',ok:false,at:''}
+];
+let td=JSON.parse(localStorage.getItem('o6_td'))||['Turnzeug bereitstellen','10 Min. Küche aufräumen','Rezept einlösen'];
+let meds=JSON.parse(localStorage.getItem('o6_meds'))||[{n:'ADHS-Medi 30mg',t:'07:30',v:24},{n:'Magnesium Abend',t:'21:00',v:18}];
+
+function openNewEv(d){
+  const m=document.getElementById('modal'); m.style.display='flex';
+  m.innerHTML='<div class="box" style="max-width:380px"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>📅 Termin / Ferien</h3></div>'+
+    '<input id="nTit" placeholder="Titel (z.B. Schicht, Ferien, Arzt)..." style="width:100%;padding:8px;margin-bottom:8px">'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><input id="nS" type="time" value="08:00" style="padding:7px"><input id="nE" type="time" value="17:00" style="padding:7px"></div>'+
+    '<select id="nKat" style="width:100%;padding:8px;margin-bottom:10px">'+kats.map(k=>'<option value="'+k.c+'">'+k.n+'</option>').join('')+'</select>'+
+    '<button class="btn" style="width:100%" onclick="if(nTit.value){const h1=Number(nS.value.split(\':\')[0]),h2=Number(nE.value.split(\':\')[0]);evs.push({d:'+d+',h:h1,dur:Math.max(h2-h1,1),t:nS.value+\'–\'+nE.value+\' \'+nTit.value,c:nKat.value});localStorage.setItem(\'o6_evs\',JSON.stringify(evs));closeM();vCal()}">✓ Speichern</button></div>';
+}
+
+function syncMail(){
+  const t=prompt('Zeilen aus Mail einfügen (z.B. Do 08:00-17:00, So Ferien):');
+  if(!t) return;
+  const map={mo:0,di:1,mi:2,do:3,fr:4,sa:5,so:6};
+  t.split(',').forEach(x=>{
+    const m=x.toLowerCase().match(/\b(mo|di|mi|do|fr|sa|so)\b/);
+    if(m) evs.push({d:map[m[1]],h:8,dur:9,t:x.trim(),c:x.toLowerCase().includes('ferien')?'#16a34a':'#e2001a'});
+  });
+  localStorage.setItem('o6_evs',JSON.stringify(evs)); vCal();
+}
+
+function vPutz(){
+  let h='<div class="box" style="max-width:680px;margin:0 auto"><h3>✨ ADHS-Putzplan 114 m² (mit verbindlicher Bestätigung)</h3><br>';
+  putz.forEach((p,i)=>{
+    h+='<div class="ev" style="border-color:'+(p.ok?'#16a34a':'#d97706')+'"><div><b>'+p.r+'</b><div style="font-size:12px">'+p.s+'</div>'+(p.at?'<small style="color:#16a34a">✓ Bestätigt um '+p.at+' Uhr</small>':'')+'</div>'+
+      '<button class="btn" style="background:'+(p.ok?'#16a34a':'#d97706')+'" onclick="confPutz('+i+')">'+(p.ok?'✓ Bestätigt':'Prüfen & Bestätigen')+'</button></div>';
+  });
+  document.getElementById('view').innerHTML=h+'</div>';
+}
+
+function confPutz(i){
+  if(putz[i].ok){ putz[i].ok=false; putz[i].at=''; localStorage.setItem('o6_putz',JSON.stringify(putz)); vPutz(); return; }
+  const m=document.getElementById('modal'); m.style.display='flex';
+  m.innerHTML='<div class="box" style="max-width:380px;border:2px solid #16a34a"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>✅ Putzposition bestätigen</h3></div>'+
+    '<p style="font-size:12px;margin-bottom:10px">'+putz[i].r+': <b>'+putz[i].s+'</b></p>'+
+    '<label style="font-size:12px;font-weight:700;display:block;margin-bottom:10px"><input id="cOk" type="checkbox" checked> Sauber erledigt & verbindlich bestätigen</label>'+
+    '<button class="btn" style="width:100%;background:#16a34a" onclick="if(cOk.checked){putz['+i+'].ok=true;putz['+i+'].at=new Date().toLocaleTimeString(\'de-CH\',{hour:\'2-digit\',minute:\'2-digit\'});localStorage.setItem(\'o6_putz\',JSON.stringify(putz));closeM();vPutz()}">✓ Verbindlich bestätigen</button></div>';
+}
+
+function vTodo(){ document.getElementById('view').innerHTML='<div class="box" style="max-width:650px;margin:0 auto"><h3>✅ ADHS To-dos & Einkauf</h3><br><button class="btn" onclick="let t=prompt(\'Aufgabe:\');if(t){td.push(t);localStorage.setItem(\'o6_td\',JSON.stringify(td));vTodo()}">+ Aufgabe</button><br><br>'+td.map((x,i)=>'<div class="ev">'+x+'<button class="btn-g" onclick="td.splice('+i+',1);localStorage.setItem(\'o6_td\',JSON.stringify(td));vTodo()">✓</button></div>').join('')+'</div>'; }
+function vMedis(){ document.getElementById('view').innerHTML='<div class="box" style="max-width:650px;margin:0 auto"><h3>💊 Medikamente & Vorrat</h3><br><button class="btn" onclick="let n=prompt(\'Medikament & Dosis:\');if(n){meds.push({n,t:\'08:00\',v:30});localStorage.setItem(\'o6_meds\',JSON.stringify(meds));vMedis()}">+ Neues Medi</button><br><br>'+meds.map((m,i)=>'<div class="ev"><b>💊 '+m.n+' (⏰ '+m.t+' • Vorrat: '+m.v+' Stk.)</b><div><button class="btn" style="background:#16a34a" onclick="meds['+i+'].v--;localStorage.setItem(\'o6_meds\',JSON.stringify(meds));vMedis()">✓ Genommen</button> <button class="btn-g" onclick="meds['+i+'].v+=30;localStorage.setItem(\'o6_meds\',JSON.stringify(meds));vMedis()">+30</button></div></div>').join('')+'</div>'; }
+function vWissen(){ document.getElementById('view').innerHTML='<div class="box" style="max-width:650px;margin:0 auto"><h3>📚 ADHS- & Familien-Ratgeber</h3><br><div class="ev" style="display:block"><b>🧠 5-Minuten-Regel gegen Aufschieberitis</b><div style="font-size:12px">Timer auf 5 Minuten stellen und nur 5 Teile wegräumen.</div></div><div class="ev" style="display:block"><b>💊 Medikamente & Rebound</b><div style="font-size:12px">30 Minuten vor Wirkungs-Ende proteinreichen Snack essen.</div></div><div class="ev" style="display:block"><b>👧 Gefühlssturm begleiten</b><div style="font-size:12px">Ruhig bleiben, Reize dimmen, erst nach dem Sturm reden.</div></div></div>'; }
+function vWetter(){ document.getElementById('view').innerHTML='<div class="box" style="max-width:650px;margin:0 auto"><h3>🌤️ Wetter & Kleider-Check Köniz (3°C)</h3><br><div class="ev" style="display:block"><b>👧 Kleider-Checkliste Tochter:</b><br><br><label><input type="checkbox"> 🧥 Gefütterte Winterjacke</label><br><label><input type="checkbox"> 🧣 Mütze & Schal</label><br><label><input type="checkbox"> 👢 Winterstiefel</label></div></div>'; }
+
+function vManual(q=''){
+  const docs=[
+    {t:'📅 24h-Kalender & Monatsansicht',d:'Links im Monatskalender durch alle Monate blättern und Tage anklicken. In der Mitte sind Schichten und Ferientage farbig ausgefüllt.'},
+    {t:'🔴 Einsatzplan & Ferien Sync',d:'Über «🔴 Einsatzplan Sync» Schichtzeiten und Ferientage aus Mails einfügen und sofort übernehmen.'},
+    {t:'✨ ADHS-Putzplan (114 m²) mit Bestätigung',d:'Jede Putzposition muss einzeln geprüft und mit Uhrzeit-Stempel verbindlich bestätigt werden.'},
+    {t:'✅ To-dos, Medis, Ratgeber & Köniz-Wetter',d:'Aufgaben abhaken, Medikamentenvorrat verwalten, ADHS-Tipps nachlesen und die morgendliche Kleider-Checkliste nutzen.'},
+    {t:'⚙️ Zahnrad-Einstellungen & Video-Tour',d:'E-Mail-Adresse, Suchwörter für Dienstpläne/Ferien, App-Farbe, Schriftgrösse und die 6-teilige Video-Präsentation mit Ton.'}
+  ].filter(x=>(x.t+x.d).toLowerCase().includes(q.toLowerCase()));
+  let h='<div class="box" style="max-width:680px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>📖 Handbuch (Auto-Update v3.0)</h3><button class="btn" onclick="openVideo(0,true)">🎬 Video-Tour mit Ton</button></div>';
+  h+='<input value="'+q+'" oninput="vManual(this.value)" placeholder="🔍 Funktion oder Stichwort suchen..." style="width:100%;padding:9px;margin-bottom:10px;border:1px solid #d97706;border-radius:10px">';
+  document.getElementById('view').innerHTML=h+docs.map(x=>'<div class="ev" style="display:block;padding:11px"><b>'+x.t+'</b><div style="font-size:12px;margin-top:4px">'+x.d+'</div></div>').join('')+'</div>';
+}
+
+function openVideo(idx=0,ton=true){
+  const slides=[
+    {ic:'🌿',t:'1. Willkommen im Family ADHS Organizer',d:'Diese App strukturiert euren Familienalltag ruhig und übersichtlich – speziell angepasst für ADHS und klare Tagesabläufe.'},
+    {ic:'📅',t:'2. Monats- & 24h-Wochenkalender',d:'Links wählst du jedes Datum im Monatskalender. In der Mitte erscheinen eure Arbeitszeiten und Ferientage als ausgefüllte Blöcke, rechts steht Mein Tag.'},
+    {ic:'🔴',t:'3. Einsatzplan & Ferien Synchronisation',d:'Trage unter Einstellungen deine E-Mail und Suchwörter ein. Mit Einsatzplan Sync übernimmst du Schichten und Ferientage direkt in den Kalender.'},
+    {ic:'✨',t:'4. ADHS-Putzplan (114 m²) mit Bestätigung',d:'Alle 5 Zeitblöcke sind klar gegliedert. Jeder erledigte Punkt wird einzeln geprüft und mit einem verbindlichen Uhrzeit-Stempel bestätigt.'},
+    {ic:'💊',t:'5. Medikamente, To-dos, Ratgeber & Köniz-Wetter',d:'Behalte Tablettenvorräte im Blick, hake Aufgaben ab, nutze die 5-Minuten-Regel im Ratgeber und prüfe morgens die Kleider-Checkliste für Köniz.'},
+    {ic:'⚙️',t:'6. Deine persönlichen Einstellungen & Handbuch',d:'Oben rechts über das Zahnrad passt du Farben und Schriftgrösse an. Im Handbuch kannst du jederzeit alle Funktionen durchsuchen.'}
+  ];
+  const s=slides[idx%6];
+  if(ton && window.speechSynthesis){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(s.t+'. '+s.d); u.lang='de-CH'; u.rate=0.96; speechSynthesis.speak(u); }
+  const m=document.getElementById('modal'); m.style.display='flex';
+  m.innerHTML='<div class="box" style="max-width:420px;border:2px solid #d97706"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="speechSynthesis&&speechSynthesis.cancel();closeM()">✕</button><h3>🎬 Ausführliche App-Vorstellung ('+((idx%6)+1)+'/6)</h3></div>'+
+    '<div style="background:linear-gradient(135deg,#fef3c7,#fde68a);padding:16px;border-radius:14px;text-align:center;margin-bottom:10px"><div style="font-size:40px">'+s.ic+'</div><b style="font-size:14px">'+s.t+'</b><p style="font-size:12px;margin-top:6px;line-height:1.45">'+s.d+'</p></div>'+
+    '<div style="display:flex;gap:5px;margin-bottom:8px"><button class="btn btn-g" style="flex:1" onclick="openVideo('+(idx+5)+','+ton+')">◀ Zurück</button><button class="btn" style="flex:1;background:#0284c7" onclick="openVideo('+idx+','+(!ton)+')">'+(ton?'🔊 Ton AN':'🔇 Ton AUS')+'</button><button class="btn btn-g" style="flex:1" onclick="openVideo('+(idx+1)+','+ton+')">Weiter ▶</button></div>'+
+    '<button class="btn" style="width:100%;background:#16a34a" onclick="speechSynthesis&&speechSynthesis.cancel();closeM()">✓ Vorstellung beenden & App starten</button></div>';
+}
+
+function openSet(){
+  const m=document.getElementById('modal'); m.style.display='flex';
+  m.innerHTML='<div class="box" style="max-width:410px;max-height:90vh;overflow-y:auto"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>⚙️ Einstellungen & Sync</h3></div>'+
+    '<div style="background:#faf3dd;padding:10px;border-radius:10px;margin-bottom:8px"><b>🎨 App-Farbe & Schriftgrösse</b><div style="display:flex;gap:5px;margin:6px 0">'+['#d97706','#2e6f40','#0284c7','#7e22ce','#1e293b'].map(c=>'<button onclick="cfg.theme=\''+c+'\';localStorage.setItem(\'o6_cfg\',JSON.stringify(cfg));document.querySelector(\'.nav\').style.background=\''+c+'\'" style="width:26px;height:26px;border-radius:50%;background:'+c+';border:none;cursor:pointer"></button>').join('')+'</div>'+
+    'Schriftgrösse: <input type="range" min="85" max="130" value="'+cfg.size+'" oninput="cfg.size=Number(this.value);localStorage.setItem(\'o6_cfg\',JSON.stringify(cfg));document.documentElement.style.fontSize=this.value+\'%\'"></div>'+
+    '<div style="background:#ffe4e6;padding:10px;border-radius:10px;margin-bottom:8px"><b style="color:#be123c">📧 Mail- & Dienstplan-Synchronisation</b>'+
+    '<input id="sN" value="'+cfg.name+'" placeholder="Name im Dienstplan (z.B. Markus)" style="width:100%;padding:7px;margin:4px 0">'+
+    '<input id="sM" value="'+cfg.mail+'" placeholder="E-Mail (Gmail, iCloud, Outlook...)" style="width:100%;padding:7px;margin-bottom:4px">'+
+    '<input id="sK" value="'+cfg.kw+'" placeholder="Suchwörter (Einsatzplan, Ferien, Frei...)" style="width:100%;padding:7px;margin-bottom:6px">'+
+    '<button class="btn" style="width:100%;background:#e2001a" onclick="cfg.name=sN.value;cfg.mail=sM.value;cfg.kw=sK.value;localStorage.setItem(\'o6_cfg\',JSON.stringify(cfg));alert(\'✓ Gespeichert!\')">✓ Mail & Suchwörter speichern</button></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="btn" style="background:#0284c7" onclick="closeM();openVideo(0,true)">🎬 Video-Tour (6 Teile)</button><button class="btn" style="background:#2e6f40" onclick="closeM();vManual()">📖 Handbuch</button></div></div>';
+}
+
+document.querySelector('.nav').style.background=cfg.theme;
+document.documentElement.style.fontSize=cfg.size+'%';
+vCal();
+if(!localStorage.getItem('o6_seen')){ localStorage.setItem('o6_seen','1'); setTimeout(()=>openVideo(0,false),300); }
+</script></body></html>
