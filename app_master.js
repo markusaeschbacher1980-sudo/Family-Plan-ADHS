@@ -217,3 +217,89 @@ window.vManual = function(q = ''){
   vCal();
   setTimeout(() => openAppIntro(false), 300);
 })();
+
+let extraTerms = localStorage.getItem('o4_extra_terms') || 'Ferien, Schulferien, Frei, Dienstplan';
+let vSlideTimer = null;
+
+function applyThemeCfg(){
+  let st = document.getElementById('dynSt') || document.head.appendChild(Object.assign(document.createElement('style'),{id:'dynSt'}));
+  const dark = uCfg.theme === '#1e293b';
+  st.textContent =
+    'body{font-family:'+(uCfg.font||'-apple-system,sans-serif')+' !important;color:'+(uCfg.txtCol||'#3d3522')+' !important;background:'+(dark?'#0f172a':'#fbf7eb')+' !important}' +
+    'html{font-size:'+(uCfg.size||100)+'% !important}' +
+    '.nav,.btn{background:'+(uCfg.theme||'#d97706')+' !important}';
+}
+
+window.stopTourAudio = function(){
+  if(vSlideTimer){ clearTimeout(vSlideTimer); vSlideTimer = null; }
+  try { if(window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
+};
+
+window.openVideoIntro = function(idx = 0, sound = true){
+  stopTourAudio();
+  const slides = [
+    {ic:'📅', t:'1. Wochenkalender & Monatsansicht', d:'Links wählst du jeden Tag im Monatskalender. In der Mitte siehst du deine Veloplus-Arbeitszeiten und Ferientage farbig ausgefüllt.'},
+    {ic:'🔴', t:'2. Mehrere Dienstpläne & Ferien synchronisieren', d:'Hinterlege deine E-Mail-Adresse und beliebig viele Suchwörter wie Einsatzplan, Ferien oder Stundenplan.'},
+    {ic:'✨', t:'3. ADHS-Putzplan mit Bestätigung', d:'Immer nur ein Schritt auf einmal mit Timer und verbindlicher Bestätigung.'},
+    {ic:'⚙️', t:'4. Einstellungen & Handbuch', d:'Passe Farben, Schriftgrösse und eigene Wecker-Töne an. Im Handbuch mit Suchfunktion findest du jederzeit alle Funktionen.'}
+  ];
+  const s = slides[idx % slides.length];
+  if(sound && window.speechSynthesis){
+    const u = new SpeechSynthesisUtterance(s.t + '. ' + s.d);
+    u.lang = 'de-CH';
+    window.speechSynthesis.speak(u);
+  }
+  const m = document.getElementById('modal'); m.style.display = 'flex';
+  m.innerHTML = '<div class="box" style="max-width:430px;border:2px solid #d97706">' +
+    '<div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="stopTourAudio();closeM()">✕</button><h3>🎬 App-Vorstellung (Video & Ton)</h3></div>' +
+    '<div style="background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:14px;padding:16px;text-align:center;margin-bottom:10px">' +
+      '<div style="font-size:40px">' + s.ic + '</div><b>' + s.t + '</b><p style="font-size:12px;margin-top:6px">' + s.d + '</p>' +
+    '</div>' +
+    '<div style="display:flex;gap:6px;margin-bottom:8px">' +
+      '<button type="button" class="btn btn-g" style="flex:1" onclick="openVideoIntro(' + ((idx+3)%4) + ',' + sound + ')">◀ Zurück</button>' +
+      '<button type="button" class="btn" style="flex:1;background:#0284c7" onclick="openVideoIntro(' + idx + ',' + (!sound) + ')">' + (sound ? '🔊 Ton AN' : '🔇 Ton AUS') + '</button>' +
+      '<button type="button" class="btn btn-g" style="flex:1" onclick="openVideoIntro(' + ((idx+1)%4) + ',' + sound + ')">Weiter ▶</button>' +
+    '</div>' +
+    '<button type="button" class="btn" style="width:100%" onclick="stopTourAudio();closeM()">✓ Schliessen</button></div>';
+  vSlideTimer = setTimeout(() => { if(m.style.display==='flex') openVideoIntro((idx+1)%4, sound); }, 6500);
+};
+
+window.openSettingsModal = function(){
+  const cols = [{n:'Gold',c:'#d97706'},{n:'Grün',c:'#2e6f40'},{n:'Blau',c:'#0284c7'},{n:'Lavendel',c:'#7e22ce'},{n:'Nacht',c:'#1e293b'}];
+  const m = document.getElementById('modal'); m.style.display = 'flex';
+  m.innerHTML = '<div class="box" style="max-width:440px;max-height:92vh;overflow-y:auto;border:2px solid #d97706">' +
+    '<div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>⚙️ Einstellungen, Sync & Handbuch</h3></div>' +
+
+    '<div style="background:#faf3dd;padding:10px;border-radius:10px;margin-bottom:8px">' +
+      '<b style="font-size:12px">🎨 App-Farbe, Schriftart & Grösse</b>' +
+      '<div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0">' + cols.map(x => '<button type="button" onclick="uCfg.theme=\''+x.c+'\';saveCore();applyThemeCfg();openSettingsModal()" style="background:'+x.c+';color:#fff;border:none;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer">'+x.n+'</button>').join('') + '</div>' +
+      '<select onchange="uCfg.font=this.value;saveCore();applyThemeCfg()" style="width:100%;padding:6px;border-radius:8px;border:1px solid #e7d8b1;margin-bottom:6px"><option value="-apple-system,sans-serif">Standard (Apple)</option><option value="Verdana,sans-serif">ADHS-Lesefreundlich (Breit)</option><option value="Georgia,serif">Klassisch (Serif)</option></select>' +
+      '<div style="display:flex;align-items:center;gap:8px"><small>Grösse: <b>'+(uCfg.size||100)+'%</b></small><input type="range" min="85" max="130" step="5" value="'+(uCfg.size||100)+'" oninput="uCfg.size=Number(this.value);saveCore();applyThemeCfg()" style="flex:1"><input type="color" value="'+(uCfg.txtCol||'#3d3522')+'" onchange="uCfg.txtCol=this.value;saveCore();applyThemeCfg()"></div>' +
+    '</div>' +
+
+    '<div style="background:#ffe4e6;border:1px solid #fda4af;padding:10px;border-radius:10px;margin-bottom:8px">' +
+      '<b style="font-size:12px;color:#be123c">📧 Kalender- & Dienstplan-Synchronisation</b>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0">' +
+        '<input id="sNm" value="'+(uCfg.name||'')+'" placeholder="Name (z.B. Markus)" style="padding:6px;border-radius:8px;border:1px solid #fda4af;background:#fff">' +
+        '<input id="sJb" value="'+(uCfg.job||'')+'" placeholder="Arbeitgeber (Veloplus)" style="padding:6px;border-radius:8px;border:1px solid #fda4af;background:#fff">' +
+      '</div>' +
+      '<input id="sMl" type="email" value="'+(uCfg.mail||'')+'" placeholder="E-Mail (Gmail, iCloud, Outlook...)" style="width:100%;padding:6px;border-radius:8px;border:1px solid #fda4af;background:#fff;margin-bottom:5px">' +
+      '<input id="sKw" value="'+(uCfg.kw||'Einsatzplan')+'" placeholder="Haupt-Suchwort (z.B. Einsatzplan)" style="width:100%;padding:6px;border-radius:8px;border:1px solid #fda4af;background:#fff;margin-bottom:5px">' +
+      '<input id="sEx" value="'+extraTerms+'" placeholder="➕ Weitere Dienstpläne, Ferien, Frei (mit Komma)" style="width:100%;padding:6px;border-radius:8px;border:1px solid #fda4af;background:#fff;margin-bottom:6px">' +
+      '<button type="button" class="btn" style="width:100%;background:#e2001a" onclick="uCfg.name=sNm.value;uCfg.job=sJb.value;uCfg.mail=sMl.value;uCfg.kw=sKw.value;extraTerms=sEx.value;localStorage.setItem(\'o4_extra_terms\',extraTerms);saveCore();alert(\'✓ Mail-Konto & alle Suchbegriffe gespeichert!\')">✓ Mail-Konto & Suchfilter speichern</button>' +
+    '</div>' +
+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">' +
+      '<button type="button" class="btn" style="background:#0284c7;padding:10px" onclick="closeM();openVideoIntro(0,true)">🎬 App-Vorstellung (Video & Ton)</button>' +
+      '<button type="button" class="btn" style="background:#2e6f40;padding:10px" onclick="closeM();vManual()">📖 Handbuch & Suche</button>' +
+    '</div>' +
+    '<button type="button" class="btn" style="width:100%;padding:10px" onclick="closeM()">✓ Fertig</button></div>';
+};
+
+(function addGearTop(){
+  const nav = document.querySelector('.nav');
+  if(nav && !document.getElementById('gearTopBtn')){
+    nav.insertAdjacentHTML('beforeend', '<button id="gearTopBtn" onclick="openSettingsModal()" style="margin-left:auto;font-size:15px">⚙️</button>');
+  }
+  applyThemeCfg();
+})();
