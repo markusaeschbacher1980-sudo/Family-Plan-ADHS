@@ -136,3 +136,84 @@ window.vCal = function(){
   const inp = document.getElementById('cSrch');
   if(inp && calSearch){ inp.focus(); inp.setSelectionRange(calSearch.length, calSearch.length); }
 };
+
+window.openTModal = function(d=0, hr=9){
+  const m = document.getElementById('modal'); m.style.display = 'flex';
+  m.innerHTML = '<div class="box" style="max-width:390px"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>📅 Termin / Ferien eintragen</h3></div>' +
+    '<input id="tTit" placeholder="Titel (z.B. Schicht, Ferien, Arzt)..." style="width:100%;padding:8px;border:1px solid #e7d8b1;border-radius:8px;margin-bottom:8px">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><input id="tS" type="time" value="' + String(hr).padStart(2,'0') + ':00" style="padding:7px;border-radius:8px;border:1px solid #e7d8b1"><input id="tE" type="time" value="17:00" style="padding:7px;border-radius:8px;border:1px solid #e7d8b1"></div>' +
+    '<select id="tKat" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e7d8b1;margin-bottom:10px">' + kats.map(k => '<option value="' + k.col + '">' + k.name + '</option>').join('') + '</select>' +
+    '<button class="btn" style="width:100%;padding:10px" onclick="if(tTit.value){evs.push({t:tS.value+\'–\'+tE.value+\' \'+tTit.value+\' 🔔\',d:' + d + ',h:Number(tS.value.split(\':\')[0]),c:tKat.value});saveCore();closeM();vCal()}">✓ Speichern</button></div>';
+};
+
+window.openSyncModal = function(){
+  const m = document.getElementById('modal'); m.style.display = 'flex';
+  m.innerHTML = '<div class="box" style="max-width:440px;border:2px solid #e2001a">' +
+    '<div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>🔴 Einsatzplan & Ferien Auto-Sync</h3></div>' +
+    '<div style="background:#faf3dd;padding:8px;border-radius:10px;margin-bottom:8px;font-size:12px"><b>Konto:</b> ' + (uCfg.mail || 'Noch keine Mail hinterlegt') + ' • <b>Filter:</b> ' + (uCfg.name || 'Alle') + '</div>' +
+    '<textarea id="syncRaw" rows="3" placeholder="Dienstplan-Mail einfügen (z.B. Mo 08:00-17:00, Mi 13:00-18:30, Sa Ferien)..." style="width:100%;padding:8px;border:1px solid #fda4af;border-radius:8px;margin-bottom:8px"></textarea>' +
+    '<button class="btn" style="width:100%;background:#e2001a;padding:10px" onclick="parseSyncLines(syncRaw.value);closeM()">⚡ Schichten & Ferien in Wochenplan eintragen</button></div>';
+};
+
+function parseSyncLines(txt){
+  const dMap = {mo:0,montag:0,di:1,dienstag:1,mi:2,mittwoch:2,do:3,donnerstag:3,fr:4,freitag:4,sa:5,samstag:5,so:6,sonntag:6};
+  let n = 0;
+  String(txt || '').split(/[\r\n,;]+/).forEach(ln => {
+    const low = ln.toLowerCase();
+    const md = low.match(/\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|mo|di|mi|do|fr|sa|so)\b/);
+    if(!md) return;
+    const dIdx = dMap[md[1]];
+    if(low.includes('ferien') || low.includes('frei')){
+      evs.push({t:'08:00–18:00 🌴 Ferien / Frei', d:dIdx, h:8, c:'#16a34a'}); n++; return;
+    }
+    const mt = ln.match(/(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2})/);
+    if(mt){
+      const t1 = mt[1].replace('.',':'), t2 = mt[2].replace('.',':');
+      evs.push({t:t1+'–'+t2+' '+(uCfg.job||'Schicht')+' ('+(uCfg.name||'Ich')+') 🔔', d:dIdx, h:Number(t1.split(':')[0]), c:'#e2001a'}); n++;
+    }
+  });
+  if(n > 0){ saveCore(); vCal(); }
+}
+
+window.openAppIntro = function(force = false){
+  const muted = localStorage.getItem('o4_mute') === '1';
+  const lastV = localStorage.getItem('o4_ver') || '';
+  if(!force && muted && lastV === APP_VER) return;
+  localStorage.setItem('o4_ver', APP_VER);
+  const m = document.getElementById('modal'); m.style.display = 'flex';
+  m.innerHTML = '<div class="box" style="max-width:440px;border:2px solid #d97706">' +
+    '<div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>👋 App-Vorstellung (v' + APP_VER + ')</h3></div>' +
+    '<div style="background:#dcfce7;color:#15803d;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:8px">✨ Neu in v' + APP_VER + ': Einsatzplan- & Ferien-Spalten, grafische Arbeitsblöcke & Handbuch!</div>' +
+    '<div style="background:#faf3dd;padding:10px;border-radius:10px;font-size:12px;line-height:1.45;margin-bottom:8px">' +
+      '<b>• 📅 Wochenplan:</b> Links Datum & Spalten (Einsatzplan, Ferien, Familie, Putzplan) wählen.<br>' +
+      '<b>• 🔴 Auto-Sync:</b> Über «Einsatzplan & Ferien Sync» Schichten und Ferientage einlesen.<br>' +
+      '<b>• 📖 Handbuch:</b> Oben in der Leiste findest du jederzeit alle Funktionen mit Suchfunktion.' +
+    '</div>' +
+    '<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:10px"><input type="checkbox" ' + (muted?'checked':'') + ' onchange="localStorage.setItem(\'o4_mute\',this.checked?\'1\':\'0\')"> Beim Start nicht mehr automatisch zeigen (meldet sich bei Updates)</label>' +
+    '<div style="display:flex;gap:6px"><button class="btn btn-g" style="flex:1" onclick="closeM();vManual()">📖 Handbuch öffnen</button><button class="btn" style="flex:1" onclick="closeM()">✓ Los geht’s</button></div></div>';
+};
+
+window.vManual = function(q = ''){
+  const docs = [
+    {t:'📅 Wochenkalender & grafische Arbeitszeiten', d:'Zeigt Schichten (08:00–17:00) und Ferientage farbig ausgefüllt an. Links im Monatskalender beliebig blättern.'},
+    {t:'🔴 Einsatzplan & Ferien Auto-Sync', d:'Klicke im Kalender auf «🔴 Einsatzplan & Ferien Sync», um Schichten und Ferientage aus Mails einzulesen.'},
+    {t:'➕ Eigene Kalender-Spalten anlegen', d:'Links unter «Kalender & Spalten» kannst du beliebig neue Kategorien (Ferien, Sport, Schule) hinzufügen und ein-/ausblenden.'},
+    {t:'⚙️ Zahnrad-Einstellungen', d:'Oben rechts Sprache, App-Farbe, Schriftgrösse, Schriftfarbe und dein persönliches Mail-Profil einstellen.'}
+  ].filter(x => (x.t + x.d).toLowerCase().includes(q.toLowerCase()));
+  let h = '<div class="box" style="max-width:720px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>📖 Nachschlagewerk & Handbuch (v' + APP_VER + ')</h3><button class="btn" onclick="openAppIntro(true)">👋 App-Vorstellung</button></div>';
+  h += '<input id="mSrch" value="' + q + '" oninput="vManual(this.value)" placeholder="🔍 Funktion nachschlagen..." style="width:100%;padding:9px;border:1px solid #d97706;border-radius:10px;margin-bottom:12px">';
+  h += docs.map(x => '<div class="ev" style="display:block;padding:12px;margin-bottom:8px"><b>' + x.t + '</b><div style="font-size:12px;margin-top:4px">' + x.d + '</div></div>').join('') + '</div>';
+  document.getElementById('view').innerHTML = h;
+  const i = document.getElementById('mSrch'); if(i && q){ i.focus(); i.setSelectionRange(q.length, q.length); }
+};
+
+(function initNavAndStart(){
+  const nav = document.querySelector('.nav');
+  if(nav && !document.getElementById('navManBtn')){
+    nav.insertAdjacentHTML('beforeend', '<button id="navManBtn" onclick="vManual()">📖 Handbuch</button>');
+  }
+  const p = new URLSearchParams(window.location.search).get('vp');
+  if(p){ parseSyncLines(decodeURIComponent(p)); window.history.replaceState({}, '', window.location.pathname); }
+  vCal();
+  setTimeout(() => openAppIntro(false), 300);
+})();
