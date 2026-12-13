@@ -191,3 +191,52 @@ function runSync(txt){
   });
   if(cnt>0){ saveAll(); vCal(); alert('✓ '+cnt+' Einträge im Wochenkalender gespeichert!'); }
 }
+function vManual(q=''){
+  const list=[
+    {t:'📅 Wochenkalender & grafische Arbeitszeiten',d:'Schichten und Ferientage erscheinen farbig ausgefüllt im Stundenraster. Links im Monatskalender beliebig blättern.'},
+    {t:'🔴 Einsatzplan & Ferien Sync',d:'Unter «🔴 Einsatzplan & Ferien Sync» Schichten und Ferientage aus Mails eintragen.'},
+    {t:'✨ ADHS-Putzplan mit Bestätigung',d:'Jede Putzposition wird mit Zeitstempel verbindlich bestätigt.'},
+    {t:'⚙️ Zahnrad-Einstellungen',d:'E-Mail-Adresse, mehrere Suchwörter, Farben, Schriftgrösse und Video-Vorstellung mit Ton.'}
+  ].filter(x=>(x.t+x.d).toLowerCase().includes(q.toLowerCase()));
+  let h='<div class="box" style="max-width:680px;margin:0 auto"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>📖 Handbuch (Auto-Update v3.0)</h3><button class="btn" onclick="openVideoIntro(0,true)">🎬 Video & Ton</button></div>';
+  h+='<input value="'+q+'" oninput="vManual(this.value)" placeholder="🔍 Funktion suchen..." style="width:100%;padding:8px;margin-bottom:10px;border:1px solid #d97706;border-radius:8px">';
+  document.getElementById('view').innerHTML=h+list.map(x=>'<div class="ev" style="display:block;padding:10px"><b>'+x.t+'</b><div style="font-size:12px;margin-top:3px">'+x.d+'</div></div>').join('')+'</div>';
+}
+
+function openVideoIntro(idx=0, sound=true){
+  const slides=[
+    {ic:'📅',t:'1. Wochenkalender & Monatsansicht',d:'Links Tag wählen, in der Mitte siehst du deine ausgefüllten Arbeitszeiten und Ferientage.'},
+    {ic:'🔴',t:'2. Einsatzplan & Ferien Sync',d:'Trage deine E-Mail und Suchwörter ein. Schichten und Ferien werden direkt in den Kalender übernommen.'},
+    {ic:'✨',t:'3. ADHS-Putzplan mit Bestätigung',d:'Jede Putzposition wird einzeln geprüft und mit Uhrzeit-Stempel bestätigt.'}
+  ];
+  const s=slides[idx%3];
+  if(sound && window.speechSynthesis){ window.speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(s.t+'. '+s.d); u.lang='de-CH'; window.speechSynthesis.speak(u); }
+  const m=document.getElementById('modal'); m.style.display='flex';
+  m.innerHTML='<div class="box" style="max-width:410px;border:2px solid #d97706"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="window.speechSynthesis&&speechSynthesis.cancel();closeM()">✕</button><h3>🎬 App-Vorstellung (Video & Ton)</h3></div>'+
+    '<div style="background:#fef3c7;padding:16px;border-radius:12px;text-align:center;margin-bottom:10px"><div style="font-size:38px">'+s.ic+'</div><b>'+s.t+'</b><p style="font-size:12px;margin-top:6px">'+s.d+'</p></div>'+
+    '<div style="display:flex;gap:6px;margin-bottom:8px"><button class="btn btn-g" style="flex:1" onclick="openVideoIntro('+(idx+1)+','+sound+')">Weiter ▶</button><button class="btn" style="flex:1;background:#0284c7" onclick="openVideoIntro('+idx+','+(!sound)+')">'+(sound?'🔊 Ton AN':'🔇 Ton AUS')+'</button></div>'+
+    '<button class="btn" style="width:100%" onclick="window.speechSynthesis&&speechSynthesis.cancel();closeM()">✓ App starten</button></div>';
+}
+
+function openSettingsModal(){
+  const m=document.getElementById('modal'); m.style.display='flex';
+  m.innerHTML='<div class="box" style="max-width:420px;max-height:90vh;overflow-y:auto"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>⚙️ Einstellungen & Sync</h3></div>'+
+    '<div style="background:#faf3dd;padding:10px;border-radius:10px;margin-bottom:8px"><b>🎨 Farbe & Schriftgrösse</b><div style="display:flex;gap:4px;margin:6px 0">'+['#d97706','#2e6f40','#0284c7','#7e22ce','#1e293b'].map(c=>'<button onclick="uCfg.theme=\''+c+'\';saveAll();document.querySelector(\'.nav\').style.background=\''+c+'\'" style="width:24px;height:24px;border-radius:50%;background:'+c+';border:none;cursor:pointer"></button>').join('')+'</div>'+
+    'Schriftgrösse: <input type="range" min="85" max="130" value="'+uCfg.size+'" oninput="uCfg.size=Number(this.value);saveAll();document.documentElement.style.fontSize=this.value+\'%\'"></div>'+
+    '<div style="background:#ffe4e6;padding:10px;border-radius:10px;margin-bottom:8px"><b>📧 Mail- & Dienstplan-Synchronisation</b>'+
+    '<input id="sN" value="'+uCfg.name+'" placeholder="Name (z.B. Markus)" style="width:100%;padding:6px;margin:4px 0">'+
+    '<input id="sJ" value="'+uCfg.job+'" placeholder="Arbeitgeber (Veloplus)" style="width:100%;padding:6px;margin:4px 0">'+
+    '<input id="sM" value="'+uCfg.mail+'" placeholder="E-Mail (Gmail, iCloud, Outlook...)" style="width:100%;padding:6px;margin:4px 0">'+
+    '<input id="sK" value="'+uCfg.kw+'" placeholder="Haupt-Suchwort (Einsatzplan)" style="width:100%;padding:6px;margin:4px 0">'+
+    '<input id="sE" value="'+uCfg.extra+'" placeholder="➕ Weitere Pläne, Ferien, Frei..." style="width:100%;padding:6px;margin:4px 0">'+
+    '<button class="btn" style="width:100%;background:#e2001a;margin-top:4px" onclick="uCfg.name=sN.value;uCfg.job=sJ.value;uCfg.mail=sM.value;uCfg.kw=sK.value;uCfg.extra=sE.value;saveAll();alert(\'✓ Gespeichert!\')">✓ Mail & Filter speichern</button></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="btn" style="background:#0284c7" onclick="closeM();openVideoIntro(0,true)">🎬 Video & Ton</button><button class="btn" style="background:#2e6f40" onclick="closeM();vManual()">📖 Handbuch</button></div></div>';
+}
+
+window.onload = () => {
+  document.querySelector('.nav').style.background = uCfg.theme;
+  document.documentElement.style.fontSize = uCfg.size + '%';
+  vCal();
+  setTimeout(()=>openVideoIntro(0,false),300);
+};
+</script></body></html>
