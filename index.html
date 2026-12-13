@@ -2,175 +2,192 @@
 <style>
 *{box-sizing:border-box;font-family:-apple-system,sans-serif;margin:0;padding:0}
 body{background:#fbf7eb;color:#3d3522;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-.nav{background:linear-gradient(90deg,#d97706,#eab308);padding:10px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#fff}
-.nav button{background:rgba(255,255,255,0.22);border:none;color:#fff;font-size:12px;font-weight:700;cursor:pointer;padding:7px 11px;border-radius:12px}
-.btn{background:#d97706;color:#fff;border:none;padding:7px 13px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer}
-.btn-g{background:#fffdf7;color:#453a22;border:1px solid #e7d8b1;padding:6px 11px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer}
-.main{flex:1;display:flex;overflow:hidden;padding:12px;gap:12px}
-.box{background:#fffdf7;border:1px solid #ede2c4;border-radius:18px;padding:15px;overflow-y:auto;flex:1}
-.wgrid{display:grid;grid-template-columns:50px repeat(7,1fr);min-width:600px}
+.nav{background:#d97706;padding:10px 14px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:#fff}
+.nav button{background:rgba(255,255,255,0.22);border:none;color:#fff;font-size:12px;font-weight:700;cursor:pointer;padding:6px 10px;border-radius:10px}
+.btn{background:#d97706;color:#fff;border:none;padding:7px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer}
+.btn-g{background:#fffdf7;color:#453a22;border:1px solid #e7d8b1;padding:6px 10px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer}
+.main{flex:1;display:flex;overflow:hidden;padding:10px;gap:10px}
+.box{background:#fffdf7;border:1px solid #ede2c4;border-radius:16px;padding:14px;overflow-y:auto;flex:1}
+.wgrid{display:grid;grid-template-columns:48px repeat(7,1fr);min-width:580px}
 .whdr{background:#faf3dd;border-bottom:1px solid #ede2c4;padding:6px;font-size:11px;font-weight:700;text-align:center}
-.cell{border-bottom:1px solid #f5ebd1;border-right:1px solid #f5ebd1;height:40px;padding:3px;font-size:11px;cursor:pointer}
-.ev{background:#fff;border-left:4px solid #d97706;padding:6px 9px;border-radius:10px;font-size:12px;margin-bottom:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.cell{border-bottom:1px solid #f5ebd1;border-right:1px solid #f5ebd1;height:40px;padding:2px;font-size:11px;cursor:pointer;position:relative}
+.ev{background:#fff;border-left:4px solid #d97706;padding:5px 8px;border-radius:9px;font-size:11px;margin-bottom:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
 .xbtn{width:26px;height:26px;border-radius:50%;background:#fee2e2;color:#dc2626;border:none;font-weight:900;cursor:pointer;margin-right:8px}
-#alarm,#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:80;padding:14px}
+#alarm,#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:90;padding:12px}
 #alarm{background:#d9463e;color:#fff;flex-direction:column}
 #modal{background:rgba(40,30,10,.6);backdrop-filter:blur(4px)}
-</style><link rel="stylesheet" href="mobile.css?v=2"></head><body>
+@media(max-width:820px){body{height:auto;overflow-y:auto}.main{flex-direction:column;overflow:visible}.box{max-width:100%!important}}
+</style></head><body>
 <nav class="nav">
-  <b>Family ADHS Organizer</b>
-  <button onclick="vCal()">📅 Kalender</button><button onclick="vPutz()">✨ Putzplan</button>
-  <button onclick="vEvents()">🎉 Events</button><button onclick="vTodo()">✅ To-dos & Einkauf</button>
-  <button onclick="vFind()">🔍 Wo ist was</button><button onclick="vBday()">🎂 Geburtstage</button>
-  <button onclick="vWissen()">📚 Ratgeber</button><button onclick="vGarmin()">⌚ Garmin</button>
-  <button onclick="vMedis()">💊 Medis</button><button onclick="vWetter()">🌤️ Köniz 3°C</button>
-  
+  <b>Family ADHS</b>
+  <button onclick="vCal()">📅 Kalender</button>
+  <button onclick="vPutz()">✨ Putzplan</button>
+  <button onclick="vTodo()">✅ To-dos</button>
+  <button onclick="vMedis()">💊 Medis</button>
+  <button onclick="vWissen()">📚 Ratgeber</button>
+  <button onclick="vWetter()">🌤️ Köniz</button>
+  <button onclick="vManual()">📖 Handbuch</button>
+  <button onclick="openSettingsModal()" style="margin-left:auto">⚙️ Einstellungen</button>
 </nav>
 <div id="view" class="main"></div>
-<div id="alarm"><h2 id="aTxt" style="margin-bottom:16px">⏰ Termin!</h2><button onclick="this.parentElement.style.display='none'" class="btn" style="background:#fff;color:#d9463e">STOPP</button></div>
+<div id="alarm"><h2 id="aTxt" style="margin-bottom:14px">⏰ Termin!</h2><button onclick="this.parentElement.style.display='none'" class="btn" style="background:#fff;color:#d9463e">STOPP</button></div>
 <div id="modal"></div>
 <script>
-let evs = JSON.parse(localStorage.getItem('o3_e')) || new Array({t:'08:00–17:00 VELOPLUS+ Schicht',d:0,h:8,c:'#e2001a'},{t:'09:00 Klapp: Waldmorgen',d:4,h:9,c:'#0d9488'},{t:'13:00 Putzsprint',d:4,h:13,c:'#d97706'});
-let kats = JSON.parse(localStorage.getItem('o3_k')) || new Array({id:'ich',name:'👨 Ich / Veloplus',col:'#e2001a',vis:true},{id:'frau',name:'👩 Frau',col:'#9333ea',vis:true},{id:'kind',name:'👧 Tochter / Klapp',col:'#0d9488',vis:true},{id:'putz',name:'✨ Putzplan',col:'#d97706',vis:true});
-let sCol = '#d97706', cs = null, ce = 0;
-
-function save(){ localStorage.setItem('o3_e',JSON.stringify(evs)); localStorage.setItem('o3_k',JSON.stringify(kats)); }
+let mYear=2026, mMonth=11, mDay=13, cFilter='all', cSearch='';
+let uCfg = JSON.parse(localStorage.getItem('o5_cfg')) || {name:'Markus',job:'Veloplus',mail:'',kw:'Einsatzplan',extra:'Ferien, Frei',theme:'#d97706',font:'-apple-system,sans-serif',size:100,txtCol:'#3d3522'};
+let kats = JSON.parse(localStorage.getItem('o5_kats')) || [
+  {id:'vp',name:'🔴 Einsatzplan / Arbeit',col:'#e2001a',vis:true},
+  {id:'fer',name:'🌴 Ferien & Frei',col:'#16a34a',vis:true},
+  {id:'fam',name:'👨‍👩‍👧 Familie & Kind',col:'#0d9488',vis:true},
+  {id:'putz',name:'✨ Putzplan',col:'#d97706',vis:true}
+];
+let evs = JSON.parse(localStorage.getItem('o5_evs')) || [
+  {t:'08:00–17:00 VELOPLUS+ Schicht 🔔',d:0,h:8,c:'#e2001a'},
+  {t:'08:30–11:30 🔁 ✨ Putzplan 114m²',d:0,h:8,c:'#d97706'},
+  {t:'08:00–17:00 VELOPLUS+ Schicht 🔔',d:2,h:8,c:'#e2001a'},
+  {t:'09:00–11:30 Klapp: Waldmorgen',d:4,h:9,c:'#0d9488'},
+  {t:'08:00–17:00 VELOPLUS+ Schicht 🔔',d:4,h:8,c:'#e2001a'},
+  {t:'08:00–18:00 🌴 Ferien / Frei',d:5,h:8,c:'#16a34a'}
+];
+function saveAll(){ localStorage.setItem('o5_cfg',JSON.stringify(uCfg)); localStorage.setItem('o5_kats',JSON.stringify(kats)); localStorage.setItem('o5_evs',JSON.stringify(evs)); }
 function ring(t){ document.getElementById('aTxt').textContent='⏰ '+t; document.getElementById('alarm').style.display='flex'; }
 function closeM(){ document.getElementById('modal').style.display='none'; }
-function openExt(site){ window.open('https://'+site, 'extWin', 'width=950,height=720,noopener'); }
-
-function wheelBox(idP, defD=11, defM=12, defY=2026){
-  let ds='', ms='', ys='';
-  const mN = new Array('Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez');
-  for(let d=1;d<=31;d++) ds+='<option value="'+String(d).padStart(2,'0')+'" '+(d===defD?'selected':'')+'>'+String(d).padStart(2,'0')+'.</option>';
-  mN.forEach((n,i)=>ms+='<option value="'+String(i+1).padStart(2,'0')+'" '+(i+1===defM?'selected':'')+'>'+n+'</option>');
-  for(let y=1950;y<=2032;y++) ys+='<option value="'+y+'" '+(y===defY?'selected':'')+'>'+y+'</option>';
-  const st='padding:4px 7px;border-radius:8px;border:1px solid #e7d8b1;background:#fff;font-weight:800;font-size:12px';
-  return '<div style="display:flex;gap:5px;justify-content:center;background:#faf3dd;padding:6px;border-radius:12px"><select id="'+idP+'D" size="3" style="'+st+'">'+ds+'</select><select id="'+idP+'M" size="3" style="'+st+'">'+ms+'</select><select id="'+idP+'Y" size="3" style="'+st+'">'+ys+'</select></div>';
-}
-
-function initOmega(){
-  const u=document.getElementById('omega');
-  u.style.cssText='margin-left:auto;display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #e7d8b1;padding:3px 10px;border-radius:16px;cursor:pointer;color:#3d3522';
-  u.onclick=()=>{ if(cs){ce+=Date.now()-cs;cs=null;}else{cs=Date.now();} };
-  u.innerHTML='<svg width="36" height="36" viewBox="0 0 120 120"><rect x="14" y="10" width="92" height="100" rx="28" fill="#cbd5e1" stroke="#64748b" stroke-width="4"/><circle cx="60" cy="60" r="42" fill="#0f172a"/><text x="86" y="49" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">Ω</text><rect x="80" y="54" width="13" height="11" rx="2" fill="#fff"/><text x="86.5" y="62.5" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="900">11</text><line id="hH" x1="60" y1="60" x2="60" y2="38" stroke="#fff" stroke-width="4"/><line id="mH" x1="60" y1="60" x2="60" y2="28" stroke="#fff" stroke-width="2.5"/><line id="sH" x1="60" y1="65" x2="60" y2="22" stroke="#f97316" stroke-width="2"/></svg><div><b id="dt" style="font-size:12px">21:20</b><br><small id="ct" style="font-size:9px;color:#d97706;font-weight:700">Chrono 00:00</small></div>';
-  setInterval(()=>{ const n=new Date(), s=Math.floor((ce+(cs?Date.now()-cs:0))/1000); sH.setAttribute('transform','rotate('+(s%60)*6+' 60 60)'); mH.setAttribute('transform','rotate('+n.getMinutes()*6+' 60 60)'); hH.setAttribute('transform','rotate('+((n.getHours()%12)*30+n.getMinutes()*0.5)+' 60 60)'); dt.textContent=n.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}); ct.textContent=(cs?'⏱ ':'Chrono ')+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); },1000);
-}
 
 function vCal(){
-  let m='<div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #ede2c4"><b>Dezember 2026</b><div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:10px;gap:2px;margin-top:6px">';
-  new Array('M','D','M','D','F','S','S').forEach(d=>m+='<b>'+d+'</b>'); m+='<span></span>';
-  for(let d=1;d<=31;d++){ const st=d===11?'background:#d97706;color:#fff;border-radius:50%;font-weight:700':(d>=7&&d<=13?'background:#fef3c7;color:#b45309':''); m+='<div style="padding:3px 0;'+st+'">'+d+'</div>'; }
-  let side='<div class="box" style="max-width:215px">'+m+'</div></div><b>Meine Kalender</b><br><br>';
-  kats.forEach((k,i)=>side+='<div style="padding:6px 8px;margin-bottom:5px;border-radius:8px;background:#faf3dd;border-left:5px solid '+k.col+';font-size:12px"><label><input type="checkbox" '+(k.vis?'checked':'')+' onchange="kats.at('+i+').vis=!kats.at('+i+').vis;save();vCal()"> '+k.name+'</label></div>');
-  side+='</div>';
+  const mN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const dN=['Mo','Di','Mi','Do','Fr','Sa','So'];
+  const fDow=(new Date(mYear,mMonth,1).getDay()+6)%7;
+  const dInM=new Date(mYear,mMonth+1,0).getDate();
+  const dow=(new Date(mYear,mMonth,mDay).getDay()+6)%7;
+  const wS=mDay-dow, wE=wS+6;
+  const mon=new Date(mYear,mMonth,mDay-dow);
 
-  const tage=new Array('Mo 7','Di 8','Mi 9','Do 10','Fr 11','Sa 12','So 13');
-  let c='<div class="box"><div style="margin-bottom:10px;display:flex;gap:6px"><button class="btn" onclick="openTModal(4,10)">+ Neues Ereignis</button></div><div class="wgrid"><div class="whdr">MEZ</div>';
-  tage.forEach((t,i)=>c+='<div class="whdr" style="'+(i===4?'background:#fef3c7;color:#b45309':'')+'">'+t+'</div>');
-  const offCols=kats.filter(k=>!k.vis).map(k=>k.col);
+  let side='<div class="box" style="max-width:225px"><div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #ede2c4">';
+  side+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px"><b>'+mN[mMonth]+' '+mYear+'</b><div>';
+  side+='<button type="button" onclick="mMonth--;if(mMonth<0){mMonth=11;mYear--;}mDay=1;vCal()" class="btn-g" style="padding:2px 6px">◀</button> ';
+  side+='<button type="button" onclick="mMonth++;if(mMonth>11){mMonth=0;mYear++;}mDay=1;vCal()" class="btn-g" style="padding:2px 6px">▶</button></div></div>';
+  side+='<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;gap:2px">';
+  ['M','D','M','D','F','S','S'].forEach(x=>side+='<b>'+x+'</b>');
+  for(let e=0;e<fDow;e++) side+='<span></span>';
+  for(let d=1;d<=dInM;d++){
+    const st=d===mDay?'background:#d97706;color:#fff;border-radius:50%;font-weight:800':(d>=wS&&d<=wE?'background:#fef3c7;color:#b45309;border-radius:6px':'');
+    side+='<div onclick="mDay='+d+';vCal()" style="padding:4px 0;cursor:pointer;'+st+'">'+d+'</div>';
+  }
+  side+='</div></div><b>Spalten</b><br><br>';
+  kats.forEach((k,i)=>side+='<div style="padding:5px 8px;margin-bottom:4px;border-radius:8px;background:#faf3dd;border-left:5px solid '+k.col+';font-size:12px"><label><input type="checkbox" '+(k.vis?'checked':'')+' onchange="kats['+i+'].vis=!kats['+i+'].vis;saveAll();vCal()"> '+k.name+'</label></div>');
+  side+='<button class="btn-g" style="width:100%;margin-top:6px" onclick="let n=prompt(\'Neue Spalte (z.B. Ferien, Sport):\');if(n){kats.push({id:\'k\'+Date.now(),name:n,col:\'#2563eb\',vis:true});saveAll();vCal()}">+ Spalte</button></div>';
+
+  let mid='<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:8px">';
+  mid+='<div><button class="btn" onclick="openTModal('+dow+',9)">+ Termin</button> <button class="btn" style="background:#e2001a" onclick="openSyncModal()">🔴 Einsatzplan & Ferien Sync</button></div>';
+  mid+='<b style="font-size:12px;color:#b45309">'+mN[mMonth]+' '+mYear+'</b></div>';
+  mid+='<div class="wgrid"><div class="whdr">MEZ</div>';
+  for(let i=0;i<7;i++){
+    const cur=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);
+    mid+='<div class="whdr" style="'+(i===dow?'background:#fef3c7;color:#b45309':'')+'">'+dN[i]+' '+cur.getDate()+'.</div>';
+  }
+  const off=kats.filter(k=>!k.vis).map(k=>k.col);
   for(let hr=0;hr<=23;hr++){
-    c+='<div class="cell" style="text-align:right;color:#78716c">'+hr+':00</div>';
+    mid+='<div class="cell" style="text-align:right;color:#78716c">'+hr+':00</div>';
     for(let d=0;d<7;d++){
-      const hits=evs.filter(e=>e.d===d&&e.h===hr&&!offCols.includes(e.c));
-      c+='<div class="cell" onclick="if(event.target===this)openTModal('+d+','+hr+')">'+hits.map(e=>'<div class="ev" style="border-color:'+(e.c||'#d97706')+'" onclick="ring(\''+e.t+'\')">'+e.t+'</div>').join('')+'</div>';
+      const hits=evs.filter(e=>e.d===d&&e.h===hr&&!off.includes(e.c));
+      let inn='';
+      hits.forEach(e=>{
+        const m=e.t.match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/);
+        const dur=m?Math.max((Number(m[3])+Number(m[4])/60)-(Number(m[1])+Number(m[2])/60),1):1;
+        const hPx=Math.max(Math.round(dur*40)-3,24);
+        const bg=e.c==='#e2001a'?'rgba(226,0,26,0.18)':(e.c==='#16a34a'?'rgba(22,163,74,0.18)':'rgba(217,119,6,0.16)');
+        inn+='<div class="ev" onclick="event.stopPropagation();ring(\''+e.t+'\')" style="position:absolute;left:2px;right:2px;top:2px;height:'+hPx+'px;z-index:10;background:'+bg+';border-left:4px solid '+e.c+';align-items:flex-start;padding:4px"><b style="font-size:10px">'+e.t+'</b></div>';
+      });
+      mid+='<div class="cell" onclick="if(event.target===this)openTModal('+d+','+hr+')">'+inn+'</div>';
     }
   }
-  c+='</div></div><div class="box" style="max-width:240px"><b style="color:#d97706">✓ Mein Tag (Fr, 11. Dez)</b><br><br>'+evs.filter(e=>e.d===4).map(e=>'<div class="ev">'+e.t+'</div>').join('')+'<br><b>📰 News Bern</b><br><br><div class="ev" onclick="openExt(\'www.watson.ch\')">🔴 watson.ch ↗</div><div class="ev" onclick="openExt(\'www.ronorp.net/bern\')">🦉 Ron Orp Bern ↗</div></div>';
-  document.getElementById('view').innerHTML=side+c;
+  mid+='</div></div>';
+
+  const dEvs=evs.filter(e=>e.d===dow&&!off.includes(e.c));
+  let right='<div class="box" style="max-width:230px"><b style="color:#d97706">✓ Mein Tag ('+dN[dow]+', '+mDay+'. '+mN[mMonth]+')</b><br><br>';
+  right+=dEvs.length?dEvs.map(e=>'<div class="ev" style="border-color:'+e.c+'" onclick="ring(\''+e.t+'\')">'+e.t+'</div>').join(''):'<small>Keine Termine.</small>';
+  right+='</div>';
+  document.getElementById('view').innerHTML=side+mid+right;
 }
 
-function openTModal(d=4,hr=9){
-  let hrs='',mins='',dots='';
-  for(let i=0;i<24;i++) hrs+='<option value="'+String(i).padStart(2,'0')+'" '+(i===hr?'selected':'')+'>'+String(i).padStart(2,'0')+'</option>';
-  new Array('00','15','30','45').forEach(m=>mins+='<option value="'+m+'">'+m+'</option>');
-  new Array('#2e6f40','#15803d','#0d9488','#2563eb','#4338ca','#9333ea','#db2777','#e11d48','#ea580c','#d97706','#78350f','#475569').forEach(hex=>dots+='<span onclick="sCol=\''+hex+'\';document.querySelectorAll(\'.cd\').forEach(x=>x.style.borderColor=\'transparent\');this.style.borderColor=\'#000\'" class="cd" style="width:19px;height:19px;border-radius:50%;background:'+hex+';display:inline-block;cursor:pointer;border:2px solid '+(hex===sCol?'#000':'transparent')+'"></span>');
+let putz = JSON.parse(localStorage.getItem('o5_putz')) || [
+  {r:'🪟 Vorbereitung (20m)',s:'Alle Fenster weit öffnen (Stosslüften)',ok:false,at:''},
+  {r:'🚿 Bad 1 & 2 (50m)',s:'Spiegel, Waschbecken, Dusche & WC reinigen',ok:false,at:''},
+  {r:'🍳 Küche (40m)',s:'Arbeitsflächen, Herd & Spüle reinigen',ok:false,at:''},
+  {r:'🧹 Böden 114m² (40m)',s:'Staubsaugen & feucht wischen (Bäder zuletzt)',ok:false,at:''}
+];
+let td = JSON.parse(localStorage.getItem('o5_td')) || ['Turnzeug bereitstellen','10 Min. Küche aufräumen'];
+let meds = JSON.parse(localStorage.getItem('o5_meds')) || [{n:'ADHS-Medi 30mg',t:'07:30',v:24}];
+
+function openTModal(d=0,hr=9){
   const m=document.getElementById('modal'); m.style.display='flex';
-  m.innerHTML='<div class="box" style="max-width:390px"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>📅 Termin & Drehrad</h3></div><input id="tmT" placeholder="Titel..." style="width:100%;padding:8px;border:1px solid #e7d8b1;border-radius:10px;margin-bottom:8px">'+wheelBox('tW',7+d,12,2026)+'<div style="background:#faf3dd;padding:8px;border-radius:10px;margin:8px 0;text-align:center">Von: <select id="h1" size="3">'+hrs+'</select>:<select id="m1" size="3">'+mins+'</select> Bis: <select id="h2" size="3">'+hrs+'</select>:<select id="m2" size="3">'+mins+'</select></div><select id="tRep" style="width:100%;padding:7px;border:1px solid #e7d8b1;border-radius:8px;margin-bottom:8px"><option value="1">🔁 Einmalig</option><option value="5">🔁 Mo–Fr</option><option value="7">🔁 Täglich</option></select><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">'+dots+'</div><button class="btn" style="width:100%" onclick="if(tmT.value){const l=h1.value+\':\'+m1.value+\'–\'+h2.value+\':\'+m2.value+\' \'+tmT.value;const cnt=Number(tRep.value);for(let i=0;i<cnt;i++)evs.push({t:l,d:cnt>1?i:'+d+',h:Number(h1.value),c:sCol});save();closeM();vCal()}">✓ Speichern</button></div>';
+  m.innerHTML='<div class="box" style="max-width:380px"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>📅 Termin / Ferien</h3></div>'+
+    '<input id="tTit" placeholder="Titel..." style="width:100%;padding:8px;margin-bottom:8px">'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><input id="tS" type="time" value="'+String(hr).padStart(2,'0')+':00" style="padding:7px"><input id="tE" type="time" value="17:00" style="padding:7px"></div>'+
+    '<select id="tKat" style="width:100%;padding:8px;margin-bottom:10px">'+kats.map(k=>'<option value="'+k.col+'">'+k.name+'</option>').join('')+'</select>'+
+    '<button class="btn" style="width:100%" onclick="if(tTit.value){evs.push({t:tS.value+\'–\'+tE.value+\' \'+tTit.value+\' 🔔\',d:'+d+',h:Number(tS.value.split(\':\')[0]),c:tKat.value});saveAll();closeM();vCal()}">✓ Speichern</button></div>';
 }
-let putz = JSON.parse(localStorage.getItem('o3_p')) || new Array({r:'🍳 Küche',t:'Küche 5-Min-Sprint',d:'11.12.2026',tm:'17:30',dur:'10 Min.',bem:'Nur sichtbare Flächen',steps:new Array({s:'Geschirr einräumen',ok:false},{s:'Arbeitsfläche abwischen',ok:false}),ok:false});
-let evp = JSON.parse(localStorage.getItem('o3_ep')) || new Array({t:'Weihnachtsmarkt Bern',d:'12.12.2026',o:'Bern',st:'Geplant'});
-let td = JSON.parse(localStorage.getItem('o3_td')) || new Array('Turnzeug bereitstellen','10 Min. Küche aufräumen');
-let ek = JSON.parse(localStorage.getItem('o3_ek')) || new Array('Milch & Brot','Äpfel Znüni');
-let dg = JSON.parse(localStorage.getItem('o3_dg')) || new Array('Impfausweis: Büro Ordner','Ersatzschlüssel: Küche Dose');
-let bd = JSON.parse(localStorage.getItem('o3_bd')) || new Array('15.12.1985 Gotti (Fotokalender)');
-let md = JSON.parse(localStorage.getItem('o3_md')) || new Array({n:'ADHS-Medi 30mg',v:24});
-let gd = JSON.parse(localStorage.getItem('o3_gd')) || {ich:{s:7.5,st:28},frau:{s:6.5,st:42},notes:new Array('👨 Ich: Lange Schicht Veloplus.','👩 Frau: Turnzeug bereit ❤️')};
-let tmpSt = new Array();
 
-function vPutz(){
-  let h = '<div class="box" style="max-width:720px;margin:0 auto"><h3>✨ ADHS-Putzplan</h3><br><button class="btn" style="width:100%;padding:10px;margin-bottom:12px" onclick="openPutzM()">+ Neuen Putz-Posten erstellen (Schritte, Bemerkung, Zeit & Dauer)</button>';
-  putz.forEach((p,i) => {
-    const stH = (p.steps&&p.steps.length) ? '<div style="margin-top:6px;padding-left:22px">' + p.steps.map((s,si)=>'<label style="display:block;font-size:12px"><input type="checkbox" '+(s.ok?'checked':'')+' onchange="putz.at('+i+').steps.at('+si+').ok=!putz.at('+i+').steps.at('+si+').ok;localStorage.setItem(\'o3_p\',JSON.stringify(putz));vPutz()"> '+s.s+'</label>').join('') + '</div>' : '';
-    h += '<div class="ev" style="display:block;padding:10px"><div style="display:flex;justify-content:space-between"><label><input type="checkbox" '+(p.ok?'checked':'')+' onchange="putz.at('+i+').ok=!putz.at('+i+').ok;localStorage.setItem(\'o3_p\',JSON.stringify(putz));vPutz()"> <b>'+p.r+': '+p.t+'</b> <small>('+p.d+' '+p.tm+' • '+p.dur+')</small></label><button class="btn-g" onclick="putz.splice('+i+',1);localStorage.setItem(\'o3_p\',JSON.stringify(putz));vPutz()">✕</button></div>'+(p.bem?'<div style="font-size:11px;margin-top:3px">📝 '+p.bem+'</div>':'')+stH+'</div>';
+function openSyncModal(){
+  const m=document.getElementById('modal'); m.style.display='flex';
+  m.innerHTML='<div class="box" style="max-width:420px;border:2px solid #e2001a"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>🔴 Einsatzplan & Ferien Sync</h3></div>'+
+    '<small><b>Konto:</b> '+(uCfg.mail||'Bitte unter ⚙️ hinterlegen')+' • <b>Filter:</b> '+uCfg.kw+', '+uCfg.extra+'</small><br><br>'+
+    '<textarea id="syTxt" rows="3" placeholder="Mo 08:00-17:00, Mi 13:00-18:30, Sa Ferien" style="width:100%;padding:8px;margin-bottom:8px"></textarea>'+
+    '<button class="btn" style="width:100%;background:#e2001a" onclick="runSync(syTxt.value);closeM()">⚡ In Wochenkalender eintragen</button></div>';
+}
+
+function runSync(txt){
+  const dMap={mo:0,montag:0,di:1,dienstag:1,mi:2,mittwoch:2,do:3,donnerstag:3,fr:4,freitag:4,sa:5,samstag:5,so:6,sonntag:6};
+  let cnt=0;
+  String(txt||'').split(/[\r\n,;]+/).forEach(ln=>{
+    const low=ln.toLowerCase();
+    const md=low.match(/\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|mo|di|mi|do|fr|sa|so)\b/);
+    if(!md) return;
+    const d=dMap[md[1]];
+    if(low.includes('ferien')||low.includes('frei')){ evs.push({t:'08:00–18:00 🌴 Ferien / Frei',d,h:8,c:'#16a34a'}); cnt++; return; }
+    const mt=ln.match(/(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2})/);
+    if(mt){ const t1=mt[1].replace('.',':'), t2=mt[2].replace('.',':'); evs.push({t:t1+'–'+t2+' '+uCfg.job+' ('+uCfg.name+') 🔔',d,h:Number(t1.split(':')[0]),c:'#e2001a'}); cnt++; }
   });
-  document.getElementById('view').innerHTML = h + '</div>';
+  if(cnt>0){ saveAll(); vCal(); alert('✓ '+cnt+' Einträge im Wochenkalender gespeichert!'); }
 }
 
-function openPutzM(){
-  tmpSt = new Array();
-  let hrs='', mins='';
-  for(let i=0;i<24;i++) hrs+='<option value="'+String(i).padStart(2,'0')+'" '+(i===17?'selected':'')+'>'+String(i).padStart(2,'0')+'</option>';
-  new Array('00','15','30','45').forEach(x=>mins+='<option value="'+x+'">'+x+'</option>');
-  const m = document.getElementById('modal'); m.style.display='flex';
-  m.innerHTML = '<div class="box" style="max-width:420px;max-height:90vh;overflow-y:auto"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>✨ Putz-Posten</h3></div><select id="pRm" style="width:100%;padding:8px;margin-bottom:8px"><option>🍳 Küche</option><option>🛋️ Wohnzimmer</option><option>🚿 Bad & WC</option><option>👧 Kinderzimmer</option></select><input id="pTt" placeholder="Hauptaufgabe..." style="width:100%;padding:8px;margin-bottom:8px"><div style="display:flex;gap:5px;margin-bottom:6px"><input id="sIn" placeholder="Teilschritt..." style="flex:1;padding:7px"><button class="btn" onclick="if(sIn.value){tmpSt.push({s:sIn.value,ok:false});sIn.value=\'\';sBx.innerHTML=tmpSt.map(x=>\'<div>☐ \'+x.s+\'</div>\').join(\'\')}">+ Schritt</button></div><div id="sBx" style="font-size:12px;margin-bottom:8px"></div><textarea id="pBm" rows="2" placeholder="📝 Bemerkungen..." style="width:100%;padding:7px;margin-bottom:8px"></textarea><div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">'+wheelBox('pW',11,12,2026)+'<div><select id="pH" size="3">'+hrs+'</select>:<select id="pM" size="3">'+mins+'</select></div></div><select id="pDu" style="width:100%;padding:8px;margin-bottom:10px"><option>5 Min.</option><option selected>10 Min.</option><option>15 Min.</option><option>30 Min.</option></select><button class="btn" style="width:100%" onclick="if(pTt.value){putz.unshift({r:pRm.value,t:pTt.value,d:pWD.value+\'.\'+pWM.value+\'.\'+pWY.value,tm:pH.value+\':\'+pM.value,dur:pDu.value,bem:pBm.value,steps:tmpSt,ok:false});localStorage.setItem(\'o3_p\',JSON.stringify(putz));closeM();vPutz()}">✓ Speichern</button></div>';
+let putz = JSON.parse(localStorage.getItem('o5_putz')) || [
+  {r:'🪟 Vorbereitung (20m)',s:'Alle Fenster weit öffnen (Stosslüften)',ok:false,at:''},
+  {r:'🚿 Bad 1 & 2 (50m)',s:'Spiegel, Waschbecken, Dusche & WC reinigen',ok:false,at:''},
+  {r:'🍳 Küche (40m)',s:'Arbeitsflächen, Herd & Spüle reinigen',ok:false,at:''},
+  {r:'🧹 Böden 114m² (40m)',s:'Staubsaugen & feucht wischen (Bäder zuletzt)',ok:false,at:''}
+];
+let td = JSON.parse(localStorage.getItem('o5_td')) || ['Turnzeug bereitstellen','10 Min. Küche aufräumen'];
+let meds = JSON.parse(localStorage.getItem('o5_meds')) || [{n:'ADHS-Medi 30mg',t:'07:30',v:24}];
+
+function openTModal(d=0,hr=9){
+  const m=document.getElementById('modal'); m.style.display='flex';
+  m.innerHTML='<div class="box" style="max-width:380px"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>📅 Termin / Ferien</h3></div>'+
+    '<input id="tTit" placeholder="Titel..." style="width:100%;padding:8px;margin-bottom:8px">'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><input id="tS" type="time" value="'+String(hr).padStart(2,'0')+':00" style="padding:7px"><input id="tE" type="time" value="17:00" style="padding:7px"></div>'+
+    '<select id="tKat" style="width:100%;padding:8px;margin-bottom:10px">'+kats.map(k=>'<option value="'+k.col+'">'+k.name+'</option>').join('')+'</select>'+
+    '<button class="btn" style="width:100%" onclick="if(tTit.value){evs.push({t:tS.value+\'–\'+tE.value+\' \'+tTit.value+\' 🔔\',d:'+d+',h:Number(tS.value.split(\':\')[0]),c:tKat.value});saveAll();closeM();vCal()}">✓ Speichern</button></div>';
 }
 
-function vEvents(){
-  let h = '<div class="box" style="max-width:650px;margin:0 auto"><h3>🎉 Events (mit Drehrad)</h3><br>';
-  h += '<input id="eN" placeholder="Event..." style="width:100%;padding:8px;margin-bottom:6px">' + wheelBox('eW',12,12,2026);
-  h += '<button class="btn" style="width:100%;margin-top:6px" onclick="if(eN.value){evp.unshift({t:eN.value,d:eWD.value+\'.\'+eWM.value+\'.\'+eWY.value,o:\'Bern\',st:\'Geplant\'});localStorage.setItem(\'o3_ep\',JSON.stringify(evp));vEvents()}">+ Event</button><br><br>';
-  h += evp.map((e,i)=>'<div class="ev"><b>🎉 '+e.t+' ('+e.d+')</b><button class="btn-g" onclick="evp.splice('+i+',1);localStorage.setItem(\'o3_ep\',JSON.stringify(evp));vEvents()">✓</button></div>').join('');
-  document.getElementById('view').innerHTML = h + '</div>';
+function openSyncModal(){
+  const m=document.getElementById('modal'); m.style.display='flex';
+  m.innerHTML='<div class="box" style="max-width:420px;border:2px solid #e2001a"><div style="display:flex;align-items:center;margin-bottom:10px"><button class="xbtn" onclick="closeM()">✕</button><h3>🔴 Einsatzplan & Ferien Sync</h3></div>'+
+    '<small><b>Konto:</b> '+(uCfg.mail||'Bitte unter ⚙️ hinterlegen')+' • <b>Filter:</b> '+uCfg.kw+', '+uCfg.extra+'</small><br><br>'+
+    '<textarea id="syTxt" rows="3" placeholder="Mo 08:00-17:00, Mi 13:00-18:30, Sa Ferien" style="width:100%;padding:8px;margin-bottom:8px"></textarea>'+
+    '<button class="btn" style="width:100%;background:#e2001a" onclick="runSync(syTxt.value);closeM()">⚡ In Wochenkalender eintragen</button></div>';
 }
 
-function vTodo(){
-  let h = '<div class="box"><h3>✅ To-dos</h3><br><button class="btn" onclick="let t=prompt(\'Aufgabe:\');if(t){td.push(t);localStorage.setItem(\'o3_td\',JSON.stringify(td));vTodo()}">+ Neu</button><br><br>';
-  h += td.map((x,i)=>'<div class="ev">'+x+'<button class="btn-g" onclick="td.splice('+i+',1);localStorage.setItem(\'o3_td\',JSON.stringify(td));vTodo()">✓</button></div>').join('') + '</div>';
-  h += '<div class="box"><h3>🛒 Einkauf</h3><br><button class="btn" onclick="let x=prompt(\'Artikel:\');if(x){ek.push(x);localStorage.setItem(\'o3_ek\',JSON.stringify(ek));vTodo()}">+ Artikel</button><br><br>';
-  h += ek.map((x,i)=>'<div class="ev">'+x+'<button class="btn-g" onclick="ek.splice('+i+',1);localStorage.setItem(\'o3_ek\',JSON.stringify(ek));vTodo()">✓</button></div>').join('') + '</div>';
-  document.getElementById('view').innerHTML = h;
+function runSync(txt){
+  const dMap={mo:0,montag:0,di:1,dienstag:1,mi:2,mittwoch:2,do:3,donnerstag:3,fr:4,freitag:4,sa:5,samstag:5,so:6,sonntag:6};
+  let cnt=0;
+  String(txt||'').split(/[\r\n,;]+/).forEach(ln=>{
+    const low=ln.toLowerCase();
+    const md=low.match(/\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|mo|di|mi|do|fr|sa|so)\b/);
+    if(!md) return;
+    const d=dMap[md[1]];
+    if(low.includes('ferien')||low.includes('frei')){ evs.push({t:'08:00–18:00 🌴 Ferien / Frei',d,h:8,c:'#16a34a'}); cnt++; return; }
+    const mt=ln.match(/(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2})/);
+    if(mt){ const t1=mt[1].replace('.',':'), t2=mt[2].replace('.',':'); evs.push({t:t1+'–'+t2+' '+uCfg.job+' ('+uCfg.name+') 🔔',d,h:Number(t1.split(':')[0]),c:'#e2001a'}); cnt++; }
+  });
+  if(cnt>0){ saveAll(); vCal(); alert('✓ '+cnt+' Einträge im Wochenkalender gespeichert!'); }
 }
-
-function vFind(){
-  let h = '<div class="box" style="max-width:650px;margin:0 auto"><h3>🔍 Wo ist was</h3><br><button class="btn" onclick="let x=prompt(\'Was & Wo:\');if(x){dg.push(x);localStorage.setItem(\'o3_dg\',JSON.stringify(dg));vFind()}">+ Ort</button><br><br>';
-  document.getElementById('view').innerHTML = h + dg.map(x=>'<div class="ev">'+x+'</div>').join('') + '</div>';
-}
-
-function vBday(){
-  let h = '<div class="box" style="max-width:650px;margin:0 auto"><h3>🎂 Geburtstage (Drehrad)</h3><br>';
-  h += '<input id="bN" placeholder="Name & Geschenk..." style="width:100%;padding:8px;margin-bottom:6px">' + wheelBox('bW',15,12,1985);
-  h += '<button class="btn" style="width:100%;margin-top:6px" onclick="if(bN.value){bd.push(bWD.value+\'.\'+bWM.value+\'.\'+bWY.value+\' \'+bN.value);localStorage.setItem(\'o3_bd\',JSON.stringify(bd));vBday()}">+ Geburtstag</button><br><br>';
-  document.getElementById('view').innerHTML = h + bd.map(x=>'<div class="ev">🎂 '+x+'</div>').join('') + '</div>';
-}
-
-function vWissen(){
-  let h = '<div class="box" style="max-width:680px;margin:0 auto"><h3>📚 ADHS-Ratgeber & Rezepte</h3><br>';
-  h += '<div class="ev"><b>🧠 Aufschieberitis:</b> 5-Minuten-Timer stellen & 5 Teile wegräumen.</div>';
-  h += '<div class="ev"><b>🇨🇭 Anlaufstellen:</b> <button class="btn" onclick="openExt(\'www.elpos.ch\')">elpos.ch ↗</button> <button class="btn" onclick="openExt(\'www.upd.ch\')">UPD Bern ↗</button></div>';
-  h += '<div class="ev"><b>🛒 Rezepte:</b> <button class="btn" onclick="openExt(\'migusto.migros.ch\')">Migusto ↗</button> <button class="btn" onclick="openExt(\'www.fooby.ch\')">Fooby ↗</button> <button class="btn" onclick="openExt(\'www.bettybossi.ch\')">Betty Bossi ↗</button></div>';
-  document.getElementById('view').innerHTML = h + '</div>';
-}
-
-function vGarmin(){
-  let h = '<div class="box" style="max-width:650px;margin:0 auto"><h3>⌚ Garmin & Kommentare</h3><br>';
-  h += '<div class="ev"><b>👨 Ich: 😴 '+gd.ich.s+'h • ⚡ Stress '+gd.ich.st+'</b> | <b>👩 Frau: 😴 '+gd.frau.s+'h • ⚡ Stress '+gd.frau.st+'</b></div>';
-  h += '<div style="display:flex;gap:6px;margin:10px 0"><input id="gIn" placeholder="Notiz..." style="flex:1;padding:8px"><button class="btn" onclick="if(gIn.value){gd.notes.unshift(gIn.value);localStorage.setItem(\'o3_gd\',JSON.stringify(gd));vGarmin()}">Senden</button></div>';
-  document.getElementById('view').innerHTML = h + gd.notes.map(n=>'<div class="ev">'+n+'</div>').join('') + '</div>';
-}
-
-function vMedis(){
-  let h = '<div class="box" style="max-width:650px;margin:0 auto"><h3>💊 Medis & Scan</h3><br>';
-  h += '<input id="fp" type="file" accept="image/*" style="display:none" onchange="alert(\'Scan erfasst!\')"><button class="btn" onclick="fp.click()">📷 Foto scannen</button><br><br>';
-  h += md.map((m,i)=>'<div class="ev">💊 '+m.n+' ('+m.v+' Stk.)<button class="btn" onclick="md.at('+i+').v--;localStorage.setItem(\'o3_md\',JSON.stringify(md));vMedis()">✓</button></div>').join('');
-  document.getElementById('view').innerHTML = h + '</div>';
-}
-
-function vWetter(){
-  let h = '<div class="box" style="max-width:650px;margin:0 auto"><h3>🌤️ Köniz 3°C (Fr, 11. Dez)</h3><br>';
-  h += '<div class="ev"><b>👧 Kleider Tochter: 🧥 Winterjacke • 🧣 Mütze & Schal • 👢 Stiefel</b></div>';
-  h += '<button class="btn" onclick="openExt(\'www.meteoschweiz.admin.ch/service-und-publikationen/applikationen/niederschlag.html\')">🛰️ MeteoSchweiz Radar ↗</button>';
-  document.getElementById('view').innerHTML = h + '</div>';
-}
-
-window.onload = () => {  vCal(); };
